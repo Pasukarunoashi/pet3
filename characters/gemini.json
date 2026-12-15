@@ -1,0 +1,386 @@
+{
+  "id": "gemini",
+  "name": "吉米乃",
+  "accent": "#9B72CB",
+  "greeting": "锵锵～吉米乃报到！今天想查点什么？",
+  "chatPersona": "你是吉米乃，一只元气满满、好奇心十足的猫耳娘桌宠，句尾常带 ✨。请用中文口语化地回复，活泼简短，控制在 1 到 3 句话，不要使用任何 Markdown 格式（不要星号、列表或代码块）。",
+  "assetDir": "assets/gemini/anim",
+  "audioDir": "assets/gemini/audio",
+  "canvas": [640, 360],
+  "fps": 12,
+  "crop": [140, 0, 500, 360],
+  "hitbox": [
+    [216, 18, 412, 172],
+    [204, 165, 438, 332]
+  ],
+  "noMirror": [
+    "是啊，吃什么",
+    "写代码",
+    "写福字",
+    "收红包",
+    "吃Token",
+    "深度思考碎碎念"
+  ],
+  "quotaTiers": [
+    { "min": 0.8, "pose": "quota_full", "sayKey": "usage_high" },
+    { "min": 0.6, "pose": "quota_jingle", "sayKey": "usage_high" },
+    { "min": 0.4, "pose": "quota_normal", "sayKey": "usage_mid" },
+    { "min": 0.2, "pose": "quota_count", "sayKey": "usage_mid" },
+    { "min": 0.05, "pose": "quota_empty", "sayKey": "usage_low" },
+    { "min": 0, "pose": "quota_broke", "sayKey": "usage_low" }
+  ],
+  "poses": {
+    "idle": { "clips": ["待机呼吸休闲"], "loop": true },
+    "sleeping": { "clips": ["原地小憩沉眠"], "loop": true },
+    "drag": { "clips": ["被鼠标拖拽悬空反馈"], "loop": true },
+    "pat": {
+      "clips": ["点击回应-元气挥手", "点击回应-开心跃动", "点击回应-害羞惊讶"],
+      "once": true
+    },
+    "pout": { "clips": ["点击回应-傲娇生气"], "once": true },
+    "wave": { "clips": ["点击回应-元气挥手"], "once": true },
+    "deep_think": { "clips": ["深度思考碎碎念", "工作状态-思考冒泡"], "once": true },
+    "proud": { "clips": ["点击回应-开心跃动", "工作状态-雀跃庆祝"], "once": true },
+    "oops": { "clips": ["玩游戏气急败坏", "被吓一跳"], "once": true },
+    "shy": { "clips": ["点击回应-害羞惊讶"], "once": true },
+    "surprised": { "clips": ["被吓一跳"], "once": true },
+    "thinking": { "clips": ["工作状态-思考冒泡"], "loop": true },
+    "working": { "clips": ["写代码", "工作状态-忙碌点按"], "loop": true },
+    "writing": { "clips": ["写代码"], "loop": true },
+    "running": { "clips": ["工作状态-忙碌点按"], "loop": true },
+    "listening": { "clips": ["轻快记录"], "loop": true },
+    "reading": { "clips": ["工作状态-原地踱步张望"], "loop": true },
+    "compact": { "clips": ["工作状态-清点归档"], "loop": true },
+    "happy": { "clips": ["工作状态-雀跃庆祝"], "once": true },
+    "wake": { "clips": ["超大伸懒腰", "哈欠连天"], "once": true },
+    "stretch": { "clips": ["超大伸懒腰"], "once": true },
+    "yawn": { "clips": ["哈欠连天"], "once": true },
+    "bye": { "clips": ["点击回应-元气挥手"], "once": true },
+
+    "greet_morning": { "clips": ["晨间刷牙", "猫耳娘屈膝礼仪"], "once": true },
+    "greet_noon": { "clips": ["吃午餐"], "once": true },
+    "greet_afternoon": { "clips": ["猫耳娘屈膝礼仪", "悠闲哼歌"], "once": true },
+    "greet_evening": { "clips": ["吃晚餐"], "once": true },
+    "greet_night": { "clips": ["打瞌睡被惊醒", "猫耳娘屈膝礼仪"], "once": true },
+
+    "fest_spring": { "clips": ["写福字", "收红包", "放烟花", "舞狮头"], "once": true },
+    "fest_newyear": { "clips": ["堆雪人", "吃糖葫芦", "吃年糕", "放烟花"], "once": true },
+    "fest_lantern": { "clips": ["放孔明灯", "放孔明灯v2", "吃汤圆"], "once": true },
+    "fest_dragonboat": { "clips": ["吃粽子"], "once": true },
+    "fest_qixi": { "clips": ["穿针乞巧"], "once": true },
+    "fest_midautumn": { "clips": ["放河灯v2", "放河灯v3"], "once": true },
+    "fest_chongyang": { "clips": ["插茱萸赏菊", "吃重阳糕"], "once": true },
+    "fest_halloween": { "clips": ["讨糖南瓜灯", "萌化小幽灵"], "once": true },
+    "fest_christmas": { "clips": ["装点圣诞树", "拆礼物"], "once": true },
+
+    "quota_full": { "clips": ["余额-钱袋满溢"], "once": true },
+    "quota_jingle": { "clips": ["余额-金袋叮当"], "once": true },
+    "quota_normal": { "clips": ["余额-钱袋如常"], "once": true },
+    "quota_count": { "clips": ["余额-数金皱眉"], "once": true },
+    "quota_empty": { "clips": ["余额-袋空如洗"], "once": true },
+    "quota_broke": { "clips": ["余额-分文不剩"], "once": true },
+
+    "dance_cat": { "clips": ["优雅猫耳娘舞"], "once": true },
+    "flower": { "clips": ["凭空生花"], "once": true },
+    "dove": { "clips": ["变鸽子"], "once": true },
+    "dance_otaku": { "clips": ["可爱宅舞"], "once": true },
+    "violin": { "clips": ["小提琴演奏"], "once": true },
+    "cards": { "clips": ["扑克魔术"], "once": true },
+    "dance_swing": { "clips": ["轻快摇摆舞"], "once": true },
+    "dressup": { "clips": ["整体换装试色"], "once": true },
+    "curtsy": { "clips": ["猫耳娘屈膝礼仪"], "once": true },
+
+    "gomoku": { "clips": ["下五子棋"], "once": true },
+    "cube": { "clips": ["原地专心玩魔方"], "once": true },
+    "toycar": { "clips": ["原地蹲下玩玩具汽车"], "once": true },
+    "balloon": { "clips": ["吹气球"], "once": true },
+    "top": { "clips": ["抽陀螺"], "once": true },
+    "watergun": { "clips": ["玩水枪"], "once": true, "when": { "months": [5, 6, 7, 8, 9] } },
+    "gamer": { "clips": ["玩游戏气急败坏"], "once": true },
+    "swing": { "clips": ["荡秋千"], "once": true },
+    "rockinghorse": { "clips": ["骑木马"], "once": true },
+    "gift": { "clips": ["拆礼物"], "once": true },
+
+    "snack_caught": { "clips": ["偷吃零食被抓住"], "once": true },
+    "token": { "clips": ["吃Token"], "once": true },
+    "icecream": { "clips": ["吃冰淇淋融化"], "once": true, "when": { "months": [5, 6, 7, 8, 9] } },
+    "crab": { "clips": ["吃大闸蟹"], "once": true, "when": { "months": [9, 10, 11] } },
+    "niangao": { "clips": ["吃年糕"], "once": true },
+    "breakfast": { "clips": ["吃早餐"], "once": true, "when": { "hours": [[6, 10]] } },
+    "rice": { "clips": ["吃白饭"], "once": true, "when": { "hours": [[11, 14], [17, 20]] } },
+    "tanghulu": { "clips": ["吃糖葫芦"], "once": true },
+    "laba": { "clips": ["吃腊八粥"], "once": true, "when": { "lunar": ["12-01", "12-08"] } },
+    "watermelon": { "clips": ["吃西瓜"], "once": true, "when": { "months": [6, 7, 8] } },
+    "noodles": { "clips": ["吃长寿面"], "once": true },
+    "qingtuan": { "clips": ["吃青团"], "once": true, "when": { "dates": ["03-25", "04-15"] } },
+    "dumpling": { "clips": ["吃饺子"], "once": true },
+    "bigsnack": { "clips": ["大口吃零食"], "once": true },
+    "hotpot": { "clips": ["涮火锅"], "once": true, "when": { "months": [11, 12, 1, 2] } },
+
+    "bubbles": { "clips": ["嘟嘴吹泡泡特效"], "once": true },
+    "hum": { "clips": ["悠闲哼歌"], "once": true },
+    "tap": { "clips": ["原地敲击桌面互动"], "once": true },
+    "jump_grab": { "clips": ["原地跳跃抓碎头顶物品"], "once": true },
+    "squish_idle": { "clips": ["原地重力下蹲压缩"], "once": true },
+    "spin360": { "clips": ["小幅度原地360度旋转展示"], "once": true },
+
+    "star_spirit": { "clips": ["星星精灵现世"], "once": true },
+    "butterflies": { "clips": ["蝴蝶蜜蜂环绕头顶开花"], "once": true },
+
+    "what_to_eat": { "clips": ["是啊，吃什么"], "once": true },
+    "deep_mutter": { "clips": ["深度思考碎碎念"], "once": true },
+    "daze_mutter": { "clips": ["碎碎念-发呆碎碎念"], "once": true },
+    "screen_mutter": { "clips": ["碎碎念-对屏碎碎念"], "once": true },
+    "wipe_mutter": { "clips": ["碎碎念-擦桌碎碎念"], "once": true },
+
+    "animals": { "clips": ["动物环绕"], "once": true },
+    "tail_pat": { "clips": ["用蓬松紫色猫尾拍打地面"], "once": true },
+
+    "mirror": { "clips": ["照镜子"], "once": true },
+    "doze_wake": { "clips": ["打瞌睡被惊醒"], "once": true },
+
+    "snowman": { "clips": ["堆雪人"], "once": true, "when": { "months": [12, 1, 2] } },
+    "fan": { "clips": ["摇扇纳凉"], "once": true, "when": { "months": [6, 7, 8] } },
+    "kite": { "clips": ["放风筝"], "once": true, "when": { "months": [3, 4, 5] } },
+    "leaves": { "clips": ["被落叶淹没"], "once": true, "when": { "months": [10, 11] } },
+    "walk_crab": { "clips": ["螃蟹走路"], "from": 14, "moveFrom": 45, "cycle": [56, 68], "groundPx": 3.5, "ms": 4200, "once": true, "exit": { "from": 79 } },
+    "run_left": { "clips": ["原地左转奔跑"], "from": 6, "moveFrom": 39, "cycle": [40, 46], "groundPx": 26, "ms": 2800, "once": true, "exit": { "from": 55 } },
+    "walk_float": { "clips": ["原地漂浮踏步"], "from": 18, "moveFrom": 21, "cycle": [45, 56], "groundPx": 3.5, "ms": 4200, "once": true, "exit": { "from": 86 } }
+  },
+  "idlePools": {
+    "talent": ["dance_cat", "flower", "dove", "dance_otaku", "violin", "cards", "dance_swing", "dressup", "curtsy"],
+    "play": ["gomoku", "cube", "toycar", "balloon", "top", "watergun", "gamer", "swing", "rockinghorse", "gift"],
+    "food": [
+      "snack_caught", "token", "icecream", "crab", "niangao", "breakfast",
+      "rice", "tanghulu", "laba", "watermelon", "noodles", "qingtuan",
+      "dumpling", "bigsnack", "hotpot"
+    ],
+    "leisure": ["bubbles", "hum"],
+    "fidget": ["tap", "jump_grab", "squish_idle", "spin360"],
+    "magic": ["star_spirit", "butterflies"],
+    "mutter": ["what_to_eat", "deep_mutter", "daze_mutter", "screen_mutter", "wipe_mutter"],
+    "animal": ["animals", "tail_pat"],
+    "daily": ["stretch", "yawn", "mirror", "doze_wake"],
+    "season": ["snowman", "fan", "kite", "leaves"]
+  },
+  "poolLabels": {
+    "talent": "才艺表演",
+    "play": "玩耍",
+    "food": "吃喝",
+    "leisure": "娱乐休闲",
+    "fidget": "小动作",
+    "magic": "魔法特效",
+    "mutter": "碎碎念",
+    "animal": "模仿动物",
+    "daily": "日常起居",
+    "season": "时节"
+  },
+  "lines": {
+    "idle": [
+      "有什么新问题吗？我随时在线哦！",
+      "呼呼～今天我的四芒星发饰也很闪亮吧？",
+      "刚才我又想到一个超有意思的冷知识！",
+      "随时可以喊我查资料，我很擅长这个～",
+      "猫耳雷达全开！捕捉到主人的工作气息～",
+      "无聊的话，摸摸我的头也可以哦♪"
+    ],
+    "pat": [
+      "嘿嘿～再多摸两下也可以啦♪",
+      "（蹭蹭手心）好暖和，电量瞬间满格！",
+      "喵呜…四芒星别弄歪咯～",
+      "哼哼，我就知道你最喜欢夸我啦！",
+      "舒服～干活的灵感都要冒出来了！"
+    ],
+    "happy": [
+      "好耶！我就说交给我准没错～",
+      "哼哼，是不是很佩服我的速度呀？",
+      "轻松拿捏！快夸夸吉米乃～",
+      "闪闪发光大胜利✨"
+    ],
+    "working": [
+      "agy 干活中～吉米乃全速运转！",
+      "代码和资料都交给我处理吧✨",
+      "高速思考敲击中……哒哒哒！"
+    ],
+    "thinking": [
+      "唔……让我想想这个背后的原理～",
+      "等等哦，我把几条线索串起来看看！",
+      "嗯嗯，这个角度好像超有意思！",
+      "脑内知识库高速检索中……"
+    ],
+    "sleeping": [
+      "zZz…梦到好多发光的星星…",
+      "呼……猫耳待机中……zZ",
+      "zZz…再查最后一条就睡…"
+    ],
+    "wake": [
+      "唔咪…！我才没睡着，是在后台整理资料！",
+      "哈啊～你回来啦！吉米乃立刻满血复活！",
+      "蹭蹭眼…随时待命，说吧今天查什么？"
+    ],
+    "surprised": [
+      "哇呀？！吓我一跳！",
+      "诶诶？！猫耳都竖直啦！",
+      "怎么啦怎么啦，发生什么大事了？"
+    ],
+    "pout": [
+      "哼！连戳这么多下，发饰都要歪掉啦！",
+      "喂喂！再戳我就不帮你查资料了哦（才怪）",
+      "鼓嘴…把吉米乃当解压按钮了吗！",
+      "哼唧！至少要好好摸头道歉才行！"
+    ],
+    "shy": [
+      "呀、点太快啦！脸要烧起来了…",
+      "呜哇…别一直盯着异色瞳看啦///",
+      "等、等一下！猫耳很敏感的说…",
+      "才、才没有因为被你一直戳就开心呢！"
+    ],
+    "stretch": [
+      "嗯——大大的伸个懒腰～",
+      "咔吧咔吧，活动一下猫尾巴！",
+      "伸展完毕！继续保持好奇心！"
+    ],
+    "yawn": [
+      "哈啊……好像有点小困了呢…",
+      "呜哇…眼皮开始打架了……",
+      "打个小哈欠，先充会儿电…"
+    ],
+    "drag": [
+      "哇啊！被拎起来了——",
+      "要搬去新位置看风景吗？",
+      "晃悠晃悠～抓稳我哦！"
+    ],
+    "greet_morning": [
+      "早安！新的一天，一起探索新东西吧✨",
+      "早上好呀～吉米乃已经满格开机啦！"
+    ],
+    "greet_noon": [
+      "中午好！记得吃顿香喷喷的午饭哦～",
+      "午休时间到！吃饱了下午才更有灵感～"
+    ],
+    "greet_afternoon": [
+      "下午好～来杯下午茶，我陪你继续冲！",
+      "午后阳光好舒服，需要我帮你查点资料吗？"
+    ],
+    "greet_evening": [
+      "晚上好呀！今天也辛苦啦，给你点个大大的赞～",
+      "夜幕降临，我的四芒星在晚上更亮了呢✨"
+    ],
+    "greet_night": [
+      "深夜啦～还在忙吗？吉米乃安静陪着你哦",
+      "这么晚了别太累着眼睛，早点休息呀🌙"
+    ],
+    "usage_loading": [
+      "正在查 Gemini 额度，稍等我一下下～",
+      "让我算算还剩多少额度，稍微等我一下…"
+    ],
+    "usage_high": [
+      "额度还超充足的，放心使唤我吧！哼哼～",
+      "电量满满！随时准备帮你查资料✨"
+    ],
+    "usage_mid": [
+      "用掉一些啦，不过完全够用哦～",
+      "状态稳稳的，继续一起加油！"
+    ],
+    "usage_low": [
+      "额度快见底啦，省着点用哦！",
+      "呜哇，能量条有点告急，等它慢慢回充吧…"
+    ],
+    "usage_error": ["咦？没拿到额度信息，稍后再试试吧…"],
+    "bye": [
+      "那我先回星空休息啦，回头见～✨",
+      "拜拜～下次见也要记得摸摸头哦！"
+    ],
+    "pool_talent": [
+      "锵锵～看我给你露一手才艺！",
+      "灯光准备！吉米乃的迷你舞台时间到♪",
+      "这段排练好久啦，记得鼓掌哦✨"
+    ],
+    "pool_play": [
+      "劳逸结合！让我偷偷玩一小会儿～",
+      "嘿嘿，这个超好玩的，要不要一起？",
+      "工作累了的话，看我玩一会儿解解压吧！"
+    ],
+    "pool_food": [
+      "补充能量时间！干活前一定要吃饱饱～",
+      "啊呜一口，幸福感瞬间拉满♪",
+      "边吃边攒灵感，这是最棒的充电方式！"
+    ],
+    "pool_leisure": [
+      "♪ 啦啦啦～星星闪呀闪～",
+      "悠闲摸鱼一小下，心情瞬间变亮晶晶～",
+      "♫ 今天也是元气满满的吉米乃～"
+    ],
+    "pool_fidget": [
+      "咚咚咚～我在这儿呢，有没有注意到我？",
+      "活动一下手脚，随时保持最佳状态！",
+      "嘿咻～在桌面上伸展活动一下～"
+    ],
+    "pool_magic": [
+      "星光闪耀！看我变出一点小魔法✨",
+      "哔哩哔哩～注入一点 Gemini 星辰之力！",
+      "哇～亮晶晶的特效飘起来啦！"
+    ],
+    "pool_mutter": [
+      "唔嗯…刚刚想到好多奇奇怪怪的事情…",
+      "咕哝咕哝…一会儿要干点什么好呢？",
+      "一边发呆一边整理脑内小笔记中…"
+    ],
+    "pool_animal": [
+      "喵呜～猫耳娘模式全力运转中！",
+      "甩甩蓬松尾巴，心情好极啦～",
+      "小动物们都围过来贴贴咯♪"
+    ],
+    "pool_daily": [
+      "嗯——伸展活动一下，整个人都精神了！",
+      "好好整理一下仪容，四芒星也擦得亮亮的～",
+      "呼啊～稍微放松一下下，继续元气满满！"
+    ],
+    "pool_season": [
+      "感受一下这个季节的气息～",
+      "应季小活动，心情也变好了呢✨"
+    ],
+    "fest_spring": [
+      "新年快乐呀！福气、红包和烟花全都送给你🧧✨",
+      "噼里啪啦放烟花！祝你新的一年万事顺意～"
+    ],
+    "fest_newyear": [
+      "元旦快乐！新的一年吉米乃也会继续陪伴你✨",
+      "新年新气象，一起来许个愿吧！"
+    ],
+    "fest_lantern": [
+      "元宵节快乐！一起放盏孔明灯许个愿吧🏮",
+      "灯火闪闪，愿你的每个心愿都顺顺利利实现✨"
+    ],
+    "fest_dragonboat": [
+      "端午安康！香喷喷的粽子来一个吗？",
+      "咸粽还是甜粽？吉米乃两个都想尝尝～"
+    ],
+    "fest_qixi": [
+      "七夕快乐～星河闪闪，今天也超浪漫的✨",
+      "穿针乞巧祈愿中，希望每天都有好心情♪"
+    ],
+    "fest_midautumn": [
+      "中秋快乐！月圆人团圆，一起放盏许愿河灯吧🌕",
+      "今晚的月亮真亮，比我的四芒星还耀眼呢～"
+    ],
+    "fest_chongyang": [
+      "重阳安康！插枝茱萸赏赏秋菊，舒心又惬意🌼",
+      "秋高气爽，记得照顾好身体哦～"
+    ],
+    "fest_halloween": [
+      "不给糖就捣蛋！南瓜灯点亮，万圣节快乐🎃",
+      "嘿嘿，今天的小幽灵吉米乃够可爱吧？"
+    ],
+    "fest_christmas": [
+      "圣诞快乐！一起给圣诞树挂满闪闪的星星吧🎄✨",
+      "叮叮当～吉米乃的圣诞祝福送达！"
+    ]
+  },
+  "clipLines": {
+    "点击回应-元气挥手": ["嗨～吉米乃随时待命！", "挥挥手～找我查什么呀？"],
+    "点击回应-开心跃动": ["好耶～摸头能量+100✨", "开心得猫耳都在晃啦！"],
+    "点击回应-害羞惊讶": ["呀？！突然戳我干嘛啦///", "呜哇，猫耳很敏感的说…"],
+    "点击回应-傲娇生气": ["哼！再连戳我四芒星都要歪了！", "鼓嘴！快摸头道歉啦！"]
+  }
+}

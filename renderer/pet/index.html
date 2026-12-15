@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>桌宠</title>
+  <link rel="stylesheet" href="pet.css">
+</head>
+<body>
+  <div id="wrap">
+    <div id="bubble" class="hide" role="status" aria-live="polite">
+      <div id="bubble-content"></div>
+    </div>
+    <div id="stage">
+      <div id="impact">
+        <div id="video-viewport">
+          <video id="video-a" class="pet-video" muted playsinline preload="auto"></video>
+          <video id="video-b" class="pet-video" muted playsinline preload="auto"></video>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../shared/video-player.js"></script>
+  <script src="../shared/poses.js"></script>
+  <script src="pet.js"></script>
+</body>
+</html>

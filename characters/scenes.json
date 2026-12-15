@@ -1,0 +1,296 @@
+{
+  "version": 1,
+  "scenes": [
+    {
+      "id": "delegate_theater",
+      "name": "派活小剧场",
+      "settingKey": "delegateTheater",
+      "trigger": "event",
+      "description": "检测到 agy 启动时，Claudia 派活给吉米乃、吉米乃干活并交差领夸奖，小肥鱼可见时偶尔插话吃瓜。",
+      "workBanter": {
+        "who": "gemini",
+        "line": "@dlg:delegate_work_banter",
+        "minSec": 26,
+        "maxSec": 46
+      },
+      "phases": {
+        "start": [
+          {
+            "who": "claudia",
+            "pose": "delegating",
+            "line": "@dlg:delegate_assign",
+            "wait": "bubble"
+          },
+          {
+            "who": "gemini",
+            "face": "toward:claudia",
+            "pose": "happy",
+            "line": "@dlg:delegate_accept",
+            "wait": "bubble"
+          },
+          {
+            "who": "fish",
+            "face": "toward:gemini",
+            "pose": "pat",
+            "line": "@dlg:delegate_bystander",
+            "optional": true,
+            "onlyIfIdle": true,
+            "chance": 0.65,
+            "wait": 1800
+          }
+        ],
+        "end": [
+          {
+            "who": "gemini",
+            "face": "toward:claudia",
+            "pose": "happy",
+            "line": "@dlg:delegate_done",
+            "wait": "bubble"
+          },
+          {
+            "who": "claudia",
+            "face": "toward:gemini",
+            "pose": "proud",
+            "fallbackPose": "happy",
+            "line": "@dlg:delegate_praise",
+            "wait": "end"
+          }
+        ],
+        "demo": [
+          {
+            "who": "claudia",
+            "face": "toward:gemini",
+            "pose": "delegating",
+            "line": "@dlg:delegate_assign",
+            "wait": "bubble"
+          },
+          {
+            "who": "gemini",
+            "face": "toward:claudia",
+            "pose": "happy",
+            "line": "@dlg:delegate_accept",
+            "wait": "bubble"
+          },
+          {
+            "who": "gemini",
+            "pose": "working",
+            "line": "@dlg:delegate_work_banter",
+            "wait": 2400
+          },
+          {
+            "who": "fish",
+            "face": "toward:gemini",
+            "pose": "pat",
+            "line": "@dlg:delegate_bystander",
+            "optional": true,
+            "onlyIfIdle": true,
+            "wait": 2000
+          },
+          {
+            "who": "gemini",
+            "pose": "happy",
+            "line": "@dlg:delegate_done",
+            "wait": "bubble"
+          },
+          {
+            "who": "claudia",
+            "pose": "proud",
+            "fallbackPose": "happy",
+            "line": "@dlg:delegate_praise",
+            "wait": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "walk_and_meet",
+      "name": "走动和偶遇",
+      "settingKey": "walkAndMeet",
+      "trigger": "periodic",
+      "baseMinMin": 4,
+      "baseMaxMin": 8,
+      "description": "空闲角色沿水平方向走到另一位空闲角色身边停下，面对面触发打招呼、吃东西、才艺、抢零食、下棋或深度思考比赛。",
+      "variants": [
+        {
+          "id": "greet",
+          "name": "打招呼",
+          "requirePoses": { "$actorA": ["wave", "pat"], "$actorB": ["wave", "pat"] },
+          "steps": [
+            { "who": "$actorA", "walkTo": "$actorB" },
+            { "who": "$actorA", "pose": "wave", "fallbackPose": "pat", "line": "@dlg:meet_greet_open", "parallel": true },
+            { "who": "$actorB", "pose": "wave", "fallbackPose": "pat", "wait": "bubble" },
+            { "who": "$actorB", "say": "@dlg:meet_greet_reply", "wait": "bubble" }
+          ]
+        },
+        {
+          "id": "eat_together",
+          "name": "一起吃东西",
+          "requirePools": { "$actorA": "food", "$actorB": "food" },
+          "steps": [
+            { "who": "$actorA", "walkTo": "$actorB" },
+            { "who": "$actorA", "pose": "@pool:food", "line": "@dlg:meet_eat_open", "parallel": true },
+            { "who": "$actorB", "pose": "@pool:food", "wait": "bubble" },
+            { "who": "$actorB", "say": "@dlg:meet_eat_reply", "wait": "bubble" },
+            { "who": "$actorA", "say": "@dlg:meet_eat_close", "wait": "bubble" }
+          ]
+        },
+        {
+          "id": "dance_talent",
+          "name": "一起跳舞与才艺",
+          "requirePools": { "$actorA": "talent", "$actorB": "talent" },
+          "steps": [
+            { "who": "$actorA", "walkTo": "$actorB" },
+            { "who": "$actorA", "pose": "@pool:talent", "line": "@dlg:meet_dance_open", "parallel": true },
+            { "who": "$actorB", "pose": "@pool:talent", "wait": "bubble" },
+            { "who": "$actorB", "say": "@dlg:meet_dance_reply", "wait": "bubble" }
+          ]
+        },
+        {
+          "id": "steal_snack",
+          "name": "抢零食",
+          "requirePoses": { "$actorA": ["snack_caught", "snack"], "$actorB": ["pout"] },
+          "steps": [
+            { "who": "$actorA", "walkTo": "$actorB" },
+            { "who": "$actorA", "pose": "snack_caught", "fallbackPose": "snack", "line": "@dlg:meet_snack_thief", "wait": "bubble" },
+            { "who": "$actorB", "pose": "pout", "line": "@dlg:meet_snack_catcher", "wait": "bubble" },
+            { "who": "$actorA", "pose": "surprised", "fallbackPose": "pat", "line": "@dlg:meet_snack_excuse", "wait": "bubble" }
+          ]
+        },
+        {
+          "id": "gomoku",
+          "name": "下五子棋",
+          "requirePoses": { "$actorA": ["gomoku"], "$actorB": ["gomoku"] },
+          "steps": [
+            { "who": "$actorA", "walkTo": "$actorB" },
+            { "who": "$actorA", "pose": "gomoku", "line": "@dlg:meet_gomoku_open", "parallel": true },
+            { "who": "$actorB", "pose": "gomoku", "wait": "bubble" },
+            { "who": "$actorB", "say": "@dlg:meet_gomoku_reply", "wait": "bubble" },
+            { "who": "$actorA", "say": "@dlg:meet_gomoku_close", "wait": "bubble" }
+          ]
+        },
+        {
+          "id": "deep_think",
+          "name": "深度思考比赛",
+          "requirePoses": { "$actorA": ["deep_think", "thinking"] },
+          "steps": [
+            { "who": "$actorA", "walkTo": "$actorB" },
+            { "who": "$actorA", "pose": "deep_think", "fallbackPose": "thinking", "line": "@dlg:meet_think_ponder", "wait": "bubble" },
+            { "who": "$actorB", "pose": "surprised", "fallbackPose": "pat", "line": "@dlg:meet_think_tease", "wait": "bubble" },
+            { "who": "$actorA", "pose": "happy", "fallbackPose": "pat", "line": "@dlg:meet_think_reply", "wait": "bubble" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "poke_tease",
+      "name": "戳一个，旁边的吐槽",
+      "settingKey": "pokeTease",
+      "trigger": "event",
+      "chance": 0.6,
+      "description": "某位角色被连点到傲娇生气时，旁边另一位空闲角色有 60% 概率反应并吐槽或安慰。",
+      "steps": [
+        {
+          "who": "$reactor",
+          "face": "toward:$target",
+          "pose": "surprised",
+          "fallbackPose": "pat",
+          "line": "@dlg:poke_tease",
+          "wait": "end"
+        }
+      ],
+      "demoSteps": [
+        {
+          "who": "$target",
+          "pose": "pout",
+          "wait": 1200
+        },
+        {
+          "who": "$reactor",
+          "face": "toward:$target",
+          "pose": "surprised",
+          "fallbackPose": "pat",
+          "line": "@dlg:poke_tease",
+          "wait": "end"
+        }
+      ]
+    },
+    {
+      "id": "festival_together",
+      "name": "节日同框",
+      "settingKey": "festivalTogether",
+      "trigger": "festival",
+      "maxPerDay": 2,
+      "description": "节日当天启动后 10 秒与当日首次空闲时，所有可见角色同步表演节日动作并送上各自祝福（每日最多 2 次）。",
+      "steps": [
+        {
+          "who": "$allVisible",
+          "pose": "@festival",
+          "fallbackPose": "happy",
+          "line": "@dlg:festival",
+          "parallel": true,
+          "wait": "end"
+        }
+      ]
+    },
+    {
+      "id": "quota_link",
+      "name": "额度/余额联动",
+      "settingKey": "quotaLink",
+      "trigger": "event",
+      "cooldownHours": 3,
+      "description": "Claude 额度 <20%、Gemini <20% 或 DeepSeek 余额 <3 元时触发抱怨与同伴安慰（每种状况每 3 小时最多 1 次）。",
+      "steps": [
+        {
+          "who": "$target",
+          "pose": "@quotaLow",
+          "fallbackPose": "quota_empty",
+          "line": "@dlg:quota_complain",
+          "wait": "bubble"
+        },
+        {
+          "who": "$reactor",
+          "face": "toward:$target",
+          "pose": "pat",
+          "fallbackPose": "happy",
+          "line": "@dlg:quota_comfort",
+          "wait": "end"
+        }
+      ]
+    },
+    {
+      "id": "sleep_contagion",
+      "name": "睡觉传染",
+      "settingKey": "sleepContagion",
+      "trigger": "event",
+      "chance": 0.5,
+      "delayMinSec": 60,
+      "delayMaxSec": 180,
+      "description": "有角色打盹睡着后，其他空闲角色有 50% 概率在 1~3 分钟内跟着打哈欠并喊困。",
+      "steps": [
+        {
+          "who": "$reactor",
+          "face": "toward:$target",
+          "pose": "yawn",
+          "fallbackPose": "stretch",
+          "line": "@dlg:sleep_yawn",
+          "wait": "end"
+        }
+      ],
+      "demoSteps": [
+        {
+          "who": "$target",
+          "pose": "sleeping",
+          "wait": 1200
+        },
+        {
+          "who": "$reactor",
+          "face": "toward:$target",
+          "pose": "yawn",
+          "fallbackPose": "stretch",
+          "line": "@dlg:sleep_yawn",
+          "wait": "end"
+        }
+      ]
+    }
+  ]
+}

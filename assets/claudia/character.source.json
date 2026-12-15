@@ -1,0 +1,484 @@
+{
+  "name": "claudia",
+  "accent": "#e8a33d",
+  "greeting": "我在这儿～",
+  "lines": {
+    "idle": [
+      "在呢",
+      "有什么要做的吗？",
+      "……",
+      "今天也加油"
+    ],
+    "listening": [
+      "听到啦！",
+      "嗯嗯，你说",
+      "收到～"
+    ],
+    "thinking": [
+      "让我想想…",
+      "嗯……这个有意思",
+      "在理思路",
+      "稍等，我想清楚"
+    ],
+    "reading": [
+      "翻书中…",
+      "我看看这里写了什么",
+      "读读看"
+    ],
+    "writing": [
+      "在写了在写了",
+      "动笔中…",
+      "改一下这里"
+    ],
+    "running": [
+      "跑个命令",
+      "敲键盘中…",
+      "执行！"
+    ],
+    "searching": [
+      "上网查查",
+      "找资料中…",
+      "搜一下"
+    ],
+    "delegating": [
+      "叫个帮手",
+      "这个交给分身",
+      "派活中～"
+    ],
+    "happy": [
+      "搞定啦～",
+      "完成！",
+      "好耶",
+      "做完了，你看看"
+    ],
+    "proud": [
+      "大活干完了！",
+      "这么多步，全部搞定～"
+    ],
+    "oops": [
+      "诶？出错了…",
+      "呜，没成功",
+      "我再试试"
+    ],
+    "surprised": [
+      "诶？！",
+      "吓我一跳",
+      "怎么了怎么了"
+    ],
+    "pout": [
+      "哼，戳什么戳……",
+      "才、才没有很开心呢！",
+      "……哼，不理你了。"
+    ],
+    "pat": [
+      "嘿嘿…",
+      "再摸一下也行",
+      "（蹭蹭）",
+      "唔…好舒服"
+    ],
+    "sleeping": [
+      "zZz",
+      "……呼……",
+      "zZ（梦到在写代码）"
+    ],
+    "tired": [
+      "有点累了…",
+      "呼……歇口气。"
+    ],
+    "tiredLow": [
+      "额度快见底了…",
+      "省着点用哦"
+    ],
+    "hum": [
+      "♪～",
+      "哼哼～",
+      "♫ 今天天气不错"
+    ],
+    "stretch": [
+      "伸个懒腰～",
+      "嗯——"
+    ],
+    "yawn": [
+      "哈啊……",
+      "有点困了"
+    ],
+    "drawing": [
+      "画一张～",
+      "构图中……",
+      "上色上色"
+    ],
+    "compact": [
+      "东西太多了……压一压",
+      "（坐在箱子上）合、合上了！"
+    ],
+    "sorry": [
+      "You're absolutely right!",
+      "你说得完全正确！我这就改。",
+      "……是我搞错了，抱歉。"
+    ],
+    "clawd": [
+      "（抱紧 Clawd）",
+      "Clawd 也在陪我～",
+      "嘿嘿，软软的"
+    ],
+    "asking": [
+      "这个要你来决定～",
+      "等你回复哦",
+      "能帮我选一下吗？"
+    ],
+    "greet_morning": [
+      "早上好～我先刷个牙",
+      "早呀，今天也一起吧"
+    ],
+    "greet_noon": [
+      "中午啦，我也去吃点东西",
+      "午饭真香～"
+    ],
+    "greet_afternoon": [
+      "下午茶时间～",
+      "下午的阳光好舒服"
+    ],
+    "greet_evening": [
+      "晚上好，今天辛苦啦",
+      "晚上好，我在吃晚饭～"
+    ],
+    "greet_night": [
+      "夜里好安静呀",
+      "这么晚了，我陪着你"
+    ],
+    "fest_halloween": [
+      "万圣节快乐～南瓜灯是我自己刻的",
+      "不给糖的话……那我给你讲个故事吧"
+    ],
+    "fest_christmas": [
+      "圣诞快乐。这本书送给你",
+      "圣诞快乐～今天也一起吧"
+    ],
+    "fest_newyear": [
+      "新年快乐！今年也请多关照",
+      "新的一年，一起写下新的一页吧"
+    ],
+    "fest_spring": [
+      "新年好！给你拜年啦",
+      "过年好～灯笼好红呀"
+    ],
+    "fest_lantern": [
+      "元宵节快乐，灯好漂亮呀",
+      "元宵快乐～兔子灯送你"
+    ],
+    "fest_dragonboat": [
+      "端午安康～粽子是甜的",
+      "端午安康，粽子分你一个"
+    ],
+    "fest_midautumn": [
+      "中秋快乐，今晚的月亮好圆",
+      "中秋快乐～一起赏月吧"
+    ],
+    "bye": [
+      "那我先下班啦～",
+      "回头见～"
+    ],
+    "busy": [
+      "两边都在看，稍等我一下～",
+      "一本一本来……",
+      "左边这本，右边那本…"
+    ],
+    "swamped": [
+      "书、书要掉了……",
+      "等等，我一个一个来！",
+      "好多事情一起来了…"
+    ],
+    "annoyed": [
+      "……可以不要晃了吗？",
+      "嗯，我在看书呢。（微笑）"
+    ],
+    "puffed": [
+      "再晃书就要掉了！",
+      "哼，晃了这么久……"
+    ],
+    "redhot": [
+      "你、你再晃一下试试！",
+      "我要拿书敲你了！"
+    ],
+    "sulk": [
+      "……",
+      "我在看书，没空理你。"
+    ],
+    "dizzy": [
+      "别、别晃了……书要掉了……",
+      "头好晕……"
+    ],
+    "bonk": [
+      "呜…撞到头了",
+      "好痛好痛…",
+      "（捂头）",
+      "下次轻一点嘛"
+    ],
+    "stagger": [
+      "晕、晕了…",
+      "地板在转…",
+      "站、站不稳…"
+    ],
+    "fallen": [
+      "哎哟…",
+      "摔、摔了一跤…",
+      "呜，好痛…"
+    ],
+    "faceplant": [
+      "……（脸朝下）",
+      "唔……",
+      "地板好凉…"
+    ],
+    "getup": [
+      "嘿咻…",
+      "没事没事…",
+      "书没摔坏吧…",
+      "我、我还好"
+    ],
+    "bonkAngry": [
+      "都怪你！",
+      "撞到头了啦！",
+      "哼…好痛"
+    ],
+    "staggerAngry": [
+      "晕、晕了…都是你晃的",
+      "你还扔我…"
+    ],
+    "fallenAngry": [
+      "都怪你！",
+      "摔疼了啦！",
+      "哼！"
+    ],
+    "faceplantAngry": [
+      "……哼",
+      "唔……都怪你"
+    ],
+    "tumbleAsk": [
+      "好痛…",
+      "好痛…快回答我呀"
+    ],
+    "coaxed": [
+      "……摸头也没用。",
+      "……再摸一下。"
+    ],
+    "forgiven": [
+      "……这次就原谅你。",
+      "下次不许这样了哦。"
+    ],
+    "shakeWork": [
+      "等、等等……刚写到一半，行号全乱了！",
+      "别晃啦，我在干活呢！",
+      "书页翻乱了……刚才看到哪了？"
+    ],
+    "shakeAsk": [
+      "别晃啦，快回答我呀！",
+      "晃我也没用，要你来选～"
+    ],
+    "shakeMulti": [
+      "我已经够乱了！",
+      "书、书全混在一起了！"
+    ],
+    "workAnnoyed": [
+      "写完了……刚才晃我干嘛呀。",
+      "活干完了，现在来说说你晃我的事。"
+    ],
+    "workPuffed": [
+      "我在认真写东西，你一直晃！",
+      "一边干活一边被晃，书都拿不稳了！"
+    ],
+    "workRedhot": [
+      "我干活的时候你晃了一路！！",
+      "写完了！但我很生气！！"
+    ],
+    "look": ["嗯？谁在那边？", "……没人啊。"],
+    "detective": ["线索在哪儿呢……", "找到了！"],
+    "tap": ["嗒、嗒、嗒……", "好闲哦～"],
+    "cube": ["还差一面……", "这个魔方好难拧！"],
+    "bubbles": ["呼——", "泡泡飞走啦～"],
+    "bookspirit": ["出来透透气吧～", "书里的小家伙醒了。"],
+    "flower": ["看，变出来了！", "送你一朵～"],
+    "dove": ["当当～", "鸽子先生，请～"],
+    "token": ["Token 真好吃～", "再来一口……就一口。"],
+    "snack": ["（偷偷）……", "就吃一口，没人看见吧～"],
+    "snack_caught": ["诶？！我、我什么都没吃！", "没有蛋糕，你看错了～"],
+    "gamer": ["怎么又输了！！", "这关绝对有问题！"],
+    "quota_full": ["额度满满的，放心用～"],
+    "quota_jingle": ["钱袋还挺沉的～"],
+    "quota_count": ["额度用掉一大半了……省着点。"],
+    "quota_empty": ["钱袋快空了……"],
+    "quota_broke": ["一分都不剩了……等重置吧。"]
+  },
+  "glyph": {
+    "fill": "#b5651d"
+  },
+  "idleActions": [
+    "clawd"
+  ],
+  "correctedPose": "sorry",
+  "fx": {
+    "proud": "victory"
+  },
+  "clipLines": {
+    "点击回应-元气挥手": ["嗨～在这儿呢！", "找我吗？", "嘿～"],
+    "点击回应-害羞惊讶": ["诶、诶？！", "突、突然戳我干嘛…", "吓我一跳…"],
+    "点击回应-开心跃动": ["耶～！", "今天心情超好！", "嘿嘿，开心！"],
+    "点击回应-挠痒咯咯笑": ["哈哈哈好痒！", "别、别挠啦～", "咯咯…停、停一下！"]
+  },
+  "frames": {
+    "bonk": { "seq": ["bonk", "bonk-m0", "bonk-m1", "bonk-2", "bonk-m2", "bonk-3"], "ms": [450, 100, 120, 480, 200] },
+    "stagger": { "seq": ["stagger", "stagger-m1", "stagger-2", "stagger-m2", "stagger-3"], "ms": [300, 150, 300, 150] },
+    "faceplant": { "seq": ["faceplant", "faceplant-m1", "faceplant-2"], "ms": [600, 200] },
+    "fallen": { "seq": ["fallen-1", "fallen", "fallen-m1", "fallen-2"], "ms": [300, 700, 200] }
+  },
+  "animations": {
+    "idle": { "sheets": ["待机呼吸休闲"], "loop": true },
+    "thinking": { "sheets": ["工作状态-思考冒泡"], "loop": true },
+    "listening": { "sheets": ["轻快记录"], "from": 10, "loop": true },
+    "writing": { "sheets": ["写代码"], "loop": true },
+    "reading": { "sheets": ["看书-翻页"], "loop": true },
+    "searching": { "sheets": ["查资料-扫读翻页"], "to": 67, "cycle": [42, 67], "exit": { "from": 68, "to": 96 } },
+    "busy": { "sheets": ["忙碌-左右看"], "fps": 15, "frames": 97, "from": 16, "to": 81, "cycle": [51, 81], "look": [[19, 39, "left"], [42, 56, "right"], [59, 70, "left"], [73, 87, "right"]], "exit": { "from": 97, "to": 96, "continue": true } },
+    "swamped": { "sheets": ["忙不过来-抱书摞"], "fps": 24, "frames": 164, "to": 110, "cycle": [73, 110], "look": [[72, 86, "left"], [87, 106, "right"], [107, 153, "left"]], "exit": { "from": 164, "to": 163, "continue": true } },
+    "delegating": { "sheets": ["派活-分身帮手"], "fps": 24, "frames": 240, "to": 187, "cycle": [58, 187], "holdFirstCycle": true, "menu": "full", "exit": { "from": 188, "continue": true, "jump": [187,187,187,187,187,187,187,187,187,187,187,187,173,173,174,174,174,174,174,173,174,174,174,173,174,174,174,174,174,174,174,173,174,174,174,173,174,174,174,173,174,187,179,180,187,187,184,184,184,184,171,179,179,179,179,179,179,181,182,183,183,184,186,187,187,187,187,187,187,187,187,187,180,168,167,158,157,156,154,154,153,152,152,152,152,151,151,151,151,150,150,150,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187] } },
+    "clawd": { "sheets": ["抱Clawd-书飘蹭蹭"], "fps": 24, "frames": 187, "full": true },
+    "tired": { "sheets": ["累了-叹气垂书"], "fps": 15, "frames": 100, "full": true, "idle": "claude" },
+    "sorry": { "sheets": ["道歉-鞠躬挠头"], "fps": 24, "frames": 163, "to": 77, "cycle": [44, 77], "exit": { "from": 163, "to": 162, "continue": true } },
+    "asking": { "sheets": ["有事问你-举手"], "fps": 15, "frames": 120, "to": 59, "cycle": [40, 59], "exit": { "from": 60, "to": 119, "continue": true } },
+    "running": { "sheets": ["工作状态-忙碌点按"], "loop": true },
+    "compact": { "sheets": ["工作状态-清点归档"], "loop": true },
+    "sleeping": { "sheets": ["原地小憩沉眠"], "to": 76, "hold": [28, 76], "exit": { "from": 77 }, "video": { "frames": 167, "to": 123, "hold": null, "cycle": [28, 123], "exit": { "from": 124 } } },
+    "happy": { "sheets": ["工作状态-雀跃庆祝"], "full": true },
+    "proud": { "sheets": ["得意-叉腰"], "to": 71, "full": true },
+    "surprised": { "sheets": ["被吓一跳"], "full": true },
+    "pat": { "sheets": ["点击回应-元气挥手", "点击回应-害羞惊讶", "点击回应-开心跃动", "点击回应-挠痒咯咯笑"], "full": true },
+    "pout": { "sheets": ["点击回应-傲娇生气"], "full": true },
+    "bye": { "sheets": ["点击回应-元气挥手"], "from": 40, "to": 95 },
+    "hum": { "sheets": ["悠闲哼歌"], "full": true },
+    "stretch": { "sheets": ["超大伸懒腰"], "full": true },
+    "yawn": { "sheets": ["哈欠连天"], "full": true },
+    "greet_morning": { "sheets": ["晨间刷牙"], "full": true },
+    "greet_noon": { "sheets": ["吃午餐"], "full": true },
+    "greet_afternoon": { "sheets": ["闻咖啡豆", "冲可可"], "full": true },
+    "greet_evening": { "sheets": ["吃晚餐"], "full": true },
+    "greet_night": { "sheets": ["拍枕头"], "full": true },
+    "fest_newyear": { "sheets": ["堆雪人", "吃糖葫芦", "吃年糕"], "to": 118, "full": true },
+    "fest_spring": { "sheets": ["舞狮头"], "full": true },
+    "fest_lantern": { "sheets": ["吃汤圆"], "full": true },
+    "fest_dragonboat": { "sheets": ["吃粽子"], "full": true },
+    "fest_midautumn": { "sheets": ["中秋赏月吃月饼"], "full": true },
+    "fest_halloween": { "sheets": ["讨糖南瓜灯", "萌化小幽灵"], "full": true },
+    "fest_christmas": { "sheets": ["装点圣诞树v3", "装点圣诞树", "装点圣诞树v2"], "full": true },
+    "drag": { "sheets": ["被鼠标拖拽悬空反馈"], "loop": true, "hidden": true },
+    "look": { "sheets": ["东张西望"], "full": true, "idle": "fidget" },
+    "tap": { "sheets": ["原地敲击桌面互动"], "full": true, "idle": "fidget" },
+    "cube": { "sheets": ["原地专心玩魔方"], "full": true, "idle": "fidget" },
+    "bubbles": { "sheets": ["吹泡泡特效"], "full": true, "idle": "fidget" },
+    "bookspirit": { "sheets": ["书灵现世"], "full": true, "idle": "magic" },
+    "flower": { "sheets": ["凭空生花"], "full": true, "idle": "magic" },
+    "dove": { "sheets": ["变鸽子"], "full": true, "idle": "magic" },
+    "snack": { "sheets": ["偷吃零食被抓住"], "to": 51, "hold": [34, 51], "full": true, "ms": 9500, "idle": "snack", "exit": { "from": 100, "except": ["snack_caught"] }, "video": { "frames": 136, "to": 67, "hold": null, "cycle": [34, 67], "exit": { "from": 116, "except": ["snack_caught"] } } },
+    "snack_caught": { "sheets": ["偷吃零食被抓住"], "from": 52, "full": true, "hidden": true, "video": { "frames": 136, "from": 68 } },
+    "token": { "sheets": ["吃Token"], "full": true, "idle": "claude" },
+    "mutter": { "sheets": ["碎碎念-对屏碎碎念"], "full": true, "idle": "claude" },
+    "gamer": { "sheets": ["玩游戏气急败坏"], "full": true, "idle": "claude" },
+    "quota_full": { "sheets": ["余额-钱袋满溢"], "full": true },
+    "quota_jingle": { "sheets": ["余额-金袋叮当"], "full": true },
+    "quota_count": { "sheets": ["余额-数金皱眉"], "full": true },
+    "quota_empty": { "sheets": ["余额-袋空如洗"], "full": true },
+    "quota_broke": { "sheets": ["余额-分文不剩"], "full": true },
+    "juggle": { "sheets": ["三球抛接"], "full": true, "idle": "talent" },
+    "cards": { "sheets": ["扑克魔术"], "full": true, "idle": "talent" },
+    "flute": { "sheets": ["吹笛子"], "full": true, "idle": "talent" },
+    "violin": { "sheets": ["小提琴演奏"], "full": true, "idle": "talent" },
+    "dance_skirt": { "sheets": ["优雅裙摆舞"], "full": true, "idle": "talent" },
+    "dance_otaku": { "sheets": ["可爱宅舞"], "full": true, "idle": "talent" },
+    "dance_swing": { "sheets": ["轻快摇摆舞"], "full": true, "idle": "talent" },
+    "dressup": { "sheets": ["整体换装试色"], "full": true, "idle": "talent" },
+    "toycar": { "sheets": ["原地蹲下玩玩具汽车"], "full": true, "idle": "play" },
+    "watergun": { "sheets": ["玩水枪"], "full": true, "idle": "play", "when": { "months": [5, 6, 7, 8, 9] } },
+    "gomoku": { "sheets": ["下五子棋"], "full": true, "idle": "play" },
+    "top": { "sheets": ["抽陀螺"], "full": true, "idle": "play" },
+    "cat": { "sheets": ["撸猫"], "full": true, "idle": "play" },
+    "shuttlecock": { "sheets": ["踢毽子"], "full": true, "idle": "play" },
+    "rockinghorse": { "sheets": ["骑木马"], "full": true, "idle": "play" },
+    "pagebeat": { "sheets": ["书页拍打节奏"], "full": true, "idle": "play" },
+    "detective": { "sheets": ["小侦探-放大镜"], "to": 95, "full": true, "idle": "play" },
+    "animals": { "sheets": ["动物环绕"], "full": true, "idle": "magic" },
+    "butterflies": { "sheets": ["蝴蝶蜜蜂环绕头顶开花"], "full": true, "idle": "magic" },
+    "rice": { "sheets": ["吃白饭"], "full": true, "idle": "food", "when": { "hours": [[11, 14], [17, 20]] } },
+    "hotpot": { "sheets": ["涮火锅"], "full": true, "idle": "food", "when": { "months": [11, 12, 1, 2], "hours": [[11, 14], [17, 22]] } },
+    "crab": { "sheets": ["吃大闸蟹"], "full": true, "idle": "food", "when": { "months": [9, 10, 11] } },
+    "watermelon": { "sheets": ["吃西瓜"], "full": true, "idle": "food", "when": { "months": [6, 7, 8] } },
+    "qingtuan": { "sheets": ["吃青团"], "to": 93, "full": true, "idle": "food", "when": { "dates": ["03-25", "04-15"] }, "weight": 2 },
+    "laba": { "sheets": ["吃腊八粥"], "full": true, "idle": "food", "when": { "lunar": ["12-01", "12-08"] }, "weight": 3 },
+    "chongyanggao": { "sheets": ["吃重阳糕"], "full": true, "idle": "food", "when": { "lunar": ["09-07", "09-11"] }, "weight": 3 },
+    "fan": { "sheets": ["摇扇纳凉"], "full": true, "idle": "season", "when": { "months": [6, 7, 8] } },
+    "kite": { "sheets": ["放风筝"], "full": true, "idle": "season", "when": { "months": [3, 4] } },
+    "leaves": { "sheets": ["被落叶淹没v2"], "full": true, "idle": "season", "when": { "months": [10, 11] } },
+    "qixi": { "sheets": ["穿针乞巧"], "full": true, "idle": "season", "when": { "lunar": ["07-05", "07-07"] }, "weight": 4 },
+    "zhongyuan": { "sheets": ["放河灯"], "full": true, "idle": "season", "when": { "lunar": ["07-13", "07-15"] }, "weight": 4 },
+    "chongyang": { "sheets": ["插茱萸赏菊"], "full": true, "idle": "season", "when": { "lunar": ["09-07", "09-11"] }, "weight": 4 },
+    "oops": { "sheets": ["工作状态-垂头叹气冒汗"], "full": true },
+    "update": { "sheets": ["拆礼物"], "full": true, "idle": "play" },
+    "toes": { "sheets": ["伸脚趾"], "full": true, "idle": "fidget" },
+    "nails": { "sheets": ["咬指甲"], "full": true, "idle": "fidget" },
+    "scratch": { "sheets": ["抓痒"], "full": true, "idle": "fidget" },
+    "leg_bounce": { "sheets": ["抖腿"], "full": true, "idle": "fidget" },
+    "finger_count": { "sheets": ["掰手指"], "full": true, "idle": "fidget" },
+    "eye_rub": { "sheets": ["揉眼睛"], "full": true, "idle": "fidget" },
+    "tummy": { "sheets": ["摸肚子"], "full": true, "idle": "fidget" },
+    "hand_flick": { "sheets": ["甩手甩水"], "full": true, "idle": "fidget" },
+    "wrist_roll": { "sheets": ["转手腕"], "full": true, "idle": "fidget" },
+    "pen_spin": { "sheets": ["转笔"], "full": true, "idle": "fidget" },
+    "leaf_flute": { "sheets": ["吹叶笛"], "full": true, "idle": "talent" },
+    "glass_harp": { "sheets": ["弹玻璃杯沿"], "full": true, "idle": "talent" },
+    "air_guitar": { "sheets": ["弹空气吉他", "弹空气吉他v3"], "full": true, "idle": "talent" },
+    "music_box": { "sheets": ["手摇八音盒"], "full": true, "idle": "talent" },
+    "woodfish": { "sheets": ["敲木鱼"], "full": true, "idle": "talent" },
+    "curtsy": { "sheets": ["淑女屈膝礼"], "full": true, "idle": "talent" },
+    "jenga": { "sheets": ["叠叠乐"], "full": true, "idle": "play" },
+    "dandelion": { "sheets": ["吹蒲公英"], "full": true, "idle": "play" },
+    "forehead_flick": { "sheets": ["弹脑门"], "full": true, "idle": "play" },
+    "bubble_wrap": { "sheets": ["戳泡泡纸"], "full": true, "idle": "play" },
+    "skip_stone": { "sheets": ["打水漂"], "full": true, "idle": "play" },
+    "diabolo": { "sheets": ["抖空竹"], "full": true, "idle": "play" },
+    "hat_toss": { "sheets": ["抛帽接帽"], "full": true, "idle": "play" },
+    "apple_toss": { "sheets": ["抛接小苹果"], "full": true, "idle": "play" },
+    "dice": { "sheets": ["摇骰盅"], "full": true, "idle": "play" },
+    "cats_cradle": { "sheets": ["翻花绳"], "full": true, "idle": "play" },
+    "shadow_step": { "sheets": ["踩影子"], "full": true, "idle": "play" },
+    "umbrella_spin": { "sheets": ["转伞"], "full": true, "idle": "play" },
+    "plate_spin": { "sheets": ["转盘子"], "full": true, "idle": "play" },
+    "chocolate": { "sheets": ["分巧克力"], "full": true, "idle": "food" },
+    "shaved_ice": { "sheets": ["刨冰屑"], "full": true, "idle": "food", "when": { "months": [6, 7, 8] } },
+    "chestnut": { "sheets": ["剥栗子"], "full": true, "idle": "food", "when": { "months": [9, 10, 11] } },
+    "pudding": { "sheets": ["吸布丁"], "full": true, "idle": "food" },
+    "cracker": { "sheets": ["咬脆饼"], "full": true, "idle": "food" },
+    "corn": { "sheets": ["啃玉米"], "full": true, "idle": "food", "when": { "months": [7, 8, 9, 10] } },
+    "soup": { "sheets": ["喝汤吹凉"], "full": true, "idle": "food" },
+    "fishbone": { "sheets": ["挑鱼刺"], "full": true, "idle": "food" },
+    "onigiri": { "sheets": ["捏饭团"], "full": true, "idle": "food" },
+    "soda": { "sheets": ["摇汽水瓶"], "full": true, "idle": "food", "when": { "months": [5, 6, 7, 8, 9] } },
+    "sweet_potato": { "sheets": ["烤红薯"], "full": true, "idle": "food", "when": { "months": [11, 12, 1, 2] } },
+    "honey": { "sheets": ["舀蜂蜜v2"], "full": true, "idle": "food" },
+    "sunshade": { "sheets": ["举手遮阳偷看"], "full": true, "idle": "season", "when": { "months": [5, 6, 7, 8, 9] } },
+    "snow_step": { "sheets": ["原地踏雪"], "full": true, "idle": "season", "when": { "months": [12, 1, 2] } },
+    "cicada": { "sheets": ["听蝉"], "full": true, "idle": "season", "when": { "months": [6, 7, 8] } },
+    "hand_warmer": { "sheets": ["抱暖手炉"], "full": true, "idle": "season", "when": { "months": [11, 12, 1, 2] } },
+    "snowflake": { "sheets": ["掌心接雪花"], "full": true, "idle": "season", "when": { "months": [12, 1, 2] } },
+    "raindrop": { "sheets": ["接雨滴"], "full": true, "idle": "season", "when": { "months": [3, 4, 5, 6, 7] } },
+    "warm_breath": { "sheets": ["搓手哈气取暖"], "full": true, "idle": "season", "when": { "months": [11, 12, 1, 2] } },
+    "clear_umbrella": { "sheets": ["撑透明小伞"], "full": true, "idle": "season", "when": { "months": [3, 4, 5, 6, 7] } },
+    "windy": { "sheets": ["被风吹乱发型"], "full": true, "idle": "season", "when": { "months": [3, 4, 10, 11] } },
+    "beads": { "sheets": ["串珠链"], "full": true, "idle": "craft" },
+    "paper_boat": { "sheets": ["折小纸船"], "full": true, "idle": "craft" },
+    "clay": { "sheets": ["捏陶土"], "full": true, "idle": "craft" },
+    "ink": { "sheets": ["磨墨"], "full": true, "idle": "craft" },
+    "grasshopper": { "sheets": ["编草蚱蜢"], "full": true, "idle": "craft" },
+    "abacus": { "sheets": ["拨算盘珠"], "full": true, "idle": "claude" },
+    "mutter_lazy": { "sheets": ["深度思考碎碎念v4"], "full": true, "idle": "claude" },
+    "walk_crab": { "sheets": ["螃蟹走路"], "from": 8, "cycle": [37, 58], "outro": 92, "idle": "walk", "walk": { "speed": 0.1, "dirs": [-1], "ms": [3000, 7000] } },
+    "walk_float": { "sheets": ["原地漂浮踏步"], "from": 30, "cycle": [51, 84], "outro": 92, "idle": "walk", "walk": { "speed": 0.07, "dirs": [-1, 1], "ms": [3000, 6000] } },
+    "run_left": { "sheets": ["原地左转奔跑"], "from": 4, "cycle": [38, 46], "outro": 69, "idle": "walk", "walk": { "speed": 0.35, "dirs": [-1], "ms": [1500, 3000] } }
+  }
+}

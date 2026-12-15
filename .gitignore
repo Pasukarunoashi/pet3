@@ -1,0 +1,12 @@
+node_modules/
+dist/
+# 私人数据与开发过程记录，不公开
+data/
+NOTES-for-Claude.md
+TASK-*.md
+gemini-log-*.txt
+gemini-err-*.txt
+uninstall-result.txt
+tools/uninstall-old-pets.ps1
+*.log
+.env*

@@ -1,0 +1,530 @@
+{
+  "id": "fish",
+  "name": "小肥鱼",
+  "accent": "#3b82f6",
+  "greeting": "呜噜噜～小肥鱼游来报到啦！主人今天也要一起摸鱼……啊不是，一起加油哦！",
+  "chatPersona": "你是小肥鱼，一只贪吃爱摸鱼的深海小鲸鱼女仆桌宠，自称“本鱼”，口头禅是“呜噜噜”。请用中文口语化地回复，可爱简短，控制在 1 到 3 句话，不要使用任何 Markdown 格式（不要星号、列表或代码块）。",
+  "assetDir": "assets/fish",
+  "audioDir": null,
+  "canvas": [640, 360],
+  "fps": 12,
+  "crop": [140, 0, 500, 360],
+  "hitbox": [
+    [180, 52, 442, 200],
+    [206, 190, 434, 336]
+  ],
+  "noMirror": [
+    "是啊，吃什么",
+    "写代码",
+    "写福字",
+    "收红包",
+    "吃Token",
+    "深度思考碎碎念"
+  ],
+  "quotaTiers": [
+    { "min": 0.8, "pose": "quota_full" },
+    { "min": 0.6, "pose": "quota_jingle" },
+    { "min": 0.4, "pose": "quota_normal" },
+    { "min": 0.2, "pose": "quota_count" },
+    { "min": 0.05, "pose": "quota_empty" },
+    { "min": 0, "pose": "quota_broke" }
+  ],
+  "poses": {
+    "idle": { "clipDir": "idle", "loop": true },
+    "pat": {
+      "clipDir": "click",
+      "clipExcludeKeywords": ["傲娇", "生气"],
+      "fallbackDir": "click",
+      "once": true
+    },
+    "pout": {
+      "clipDir": "click",
+      "clipKeywords": ["傲娇", "生气"],
+      "fallbackDir": "click",
+      "once": true
+    },
+    "drag": { "clipDir": "drag", "loop": true },
+    "sleeping": {
+      "clipDir": "random",
+      "clipKeywords": ["沉眠", "小憩", "睡", "打瞌睡"],
+      "fallbackDir": "idle",
+      "loop": true
+    },
+    "wake": {
+      "clipDir": "random",
+      "clipKeywords": ["伸懒腰", "哈欠"],
+      "fallbackDir": "click",
+      "once": true
+    },
+    "happy": {
+      "clipDir": "click",
+      "clipKeywords": ["开心", "跃动", "挥手", "庆祝"],
+      "fallbackDir": "click",
+      "once": true
+    },
+    "surprised": {
+      "clipDir": "click",
+      "clipKeywords": ["惊讶", "吓"],
+      "fallbackDir": "click",
+      "once": true
+    },
+    "thinking": {
+      "clipDir": "*",
+      "clipKeywords": ["工作状态-思考冒泡", "深度思考碎碎念", "思考", "写代码"],
+      "preferKeywordOrder": true,
+      "fallbackDir": "idle",
+      "loop": true
+    },
+    "listening": {
+      "clipDir": "*",
+      "clipKeywords": ["轻快记录", "记录", "工作状态-原地踱步", "元气挥手", "挥手"],
+      "preferKeywordOrder": true,
+      "fallbackDir": "idle",
+      "loop": true
+    },
+    "reading": {
+      "clipDir": "*",
+      "clipKeywords": ["看书", "翻页", "工作状态-原地踱步", "深度思考碎碎念", "思考"],
+      "preferKeywordOrder": true,
+      "fallbackDir": "idle",
+      "loop": true
+    },
+    "writing": {
+      "clipDir": "*",
+      "clipKeywords": ["写代码", "工作状态-忙碌点按", "工作状态"],
+      "preferKeywordOrder": true,
+      "fallbackDir": "idle",
+      "loop": true
+    },
+    "searching": {
+      "clipDir": "*",
+      "clipKeywords": ["查资料", "放大镜", "原地踱步张望", "张望", "深度思考碎碎念", "思考"],
+      "preferKeywordOrder": true,
+      "fallbackDir": "idle",
+      "loop": true
+    },
+    "running": {
+      "clipDir": "*",
+      "clipKeywords": ["工作状态-忙碌点按", "写代码", "敲击", "工作状态"],
+      "preferKeywordOrder": true,
+      "fallbackDir": "idle",
+      "loop": true
+    },
+    "asking": {
+      "clipDir": "*",
+      "clipKeywords": ["有事问你", "举手", "惊讶", "思考"],
+      "preferKeywordOrder": true,
+      "fallbackDir": "click",
+      "loop": true
+    },
+    "oops": {
+      "clipDir": "*",
+      "clipKeywords": ["垂头叹气", "玩游戏气急败坏", "气急败坏", "被吓一跳", "惊讶"],
+      "preferKeywordOrder": true,
+      "fallbackDir": "click",
+      "once": true
+    },
+    "wave": {
+      "clipDir": "*",
+      "clipKeywords": ["点击回应-元气挥手", "元气挥手", "挥手", "礼仪"],
+      "preferKeywordOrder": true,
+      "fallbackDir": "click",
+      "once": true
+    },
+    "yawn": {
+      "clipDir": "*",
+      "clipKeywords": ["哈欠连天", "哈欠", "打瞌睡", "伸懒腰"],
+      "preferKeywordOrder": true,
+      "fallbackDir": "idle",
+      "once": true
+    },
+    "proud": {
+      "clipDir": "*",
+      "clipKeywords": ["得意", "雀跃庆祝", "开心跃动", "开心"],
+      "preferKeywordOrder": true,
+      "fallbackDir": "click",
+      "once": true
+    },
+    "snack_caught": {
+      "clipDir": "*",
+      "clipKeywords": ["偷吃零食被抓住", "偷吃"],
+      "preferKeywordOrder": true,
+      "once": true
+    },
+    "gomoku": {
+      "clipDir": "*",
+      "clipKeywords": ["下五子棋", "五子棋"],
+      "preferKeywordOrder": true,
+      "once": true
+    },
+    "deep_think": {
+      "clipDir": "*",
+      "clipKeywords": ["深度思考碎碎念", "工作状态-思考冒泡", "深度思考"],
+      "preferKeywordOrder": true,
+      "once": true
+    },
+    "walk_crab": {
+      "clipDir": "*",
+      "clipKeywords": ["螃蟹走路"],
+      "fps": 24, "from": 12, "moveFrom": 30, "cycle": [150, 165], "groundPx": 6.5, "ms": 4200, "once": true, "exit": { "from": 180 }
+    },
+    "run_left": {
+      "clipDir": "*",
+      "clipKeywords": ["左转奔跑"],
+      "fps": 24, "from": 28, "moveFrom": 38, "cycle": [71, 98], "groundPx": 9, "ms": 2800, "once": true, "exit": { "from": 108 }
+    },
+    "walk_float": {
+      "clipDir": "*",
+      "clipKeywords": ["漂浮踏步"],
+      "fps": 24, "from": 16, "moveFrom": 28, "cycle": [66, 113], "groundPx": 1.75, "ms": 4200, "once": true, "exit": { "from": 214 }
+    },
+    "bye": {
+      "clipDir": "click",
+      "clipKeywords": ["挥手", "礼仪"],
+      "fallbackDir": "click",
+      "once": true
+    },
+    "greet_morning": {
+      "clipDir": "random",
+      "clipKeywords": ["刷牙", "早餐"],
+      "fallbackDir": "click",
+      "once": true
+    },
+    "greet_noon": {
+      "clipDir": "random",
+      "clipKeywords": ["午餐", "白饭"],
+      "fallbackDir": "click",
+      "once": true
+    },
+    "greet_afternoon": {
+      "clipDir": "random",
+      "clipKeywords": ["哼歌", "咖啡", "可可", "下午茶", "泡泡"],
+      "fallbackDir": "click",
+      "once": true
+    },
+    "greet_evening": {
+      "clipDir": "random",
+      "clipKeywords": ["晚餐", "火锅"],
+      "fallbackDir": "click",
+      "once": true
+    },
+    "greet_night": {
+      "clipDir": "random",
+      "clipKeywords": ["枕头", "打瞌睡", "哈欠"],
+      "fallbackDir": "click",
+      "once": true
+    },
+    "fest_spring": {
+      "clipDir": "random",
+      "clipKeywords": ["写福字", "收红包", "放烟花", "舞狮"],
+      "once": true
+    },
+    "fest_newyear": {
+      "clipDir": "random",
+      "clipKeywords": ["堆雪人", "糖葫芦", "年糕", "放烟花"],
+      "once": true
+    },
+    "fest_lantern": {
+      "clipDir": "random",
+      "clipKeywords": ["汤圆", "孔明灯"],
+      "once": true
+    },
+    "fest_dragonboat": {
+      "clipDir": "random",
+      "clipKeywords": ["粽子"],
+      "once": true
+    },
+    "fest_qixi": {
+      "clipDir": "random",
+      "clipKeywords": ["乞巧", "七夕"],
+      "once": true
+    },
+    "fest_midautumn": {
+      "clipDir": "random",
+      "clipKeywords": ["月饼", "赏月", "河灯"],
+      "once": true
+    },
+    "fest_chongyang": {
+      "clipDir": "random",
+      "clipKeywords": ["茱萸", "重阳"],
+      "once": true
+    },
+    "fest_halloween": {
+      "clipDir": "random",
+      "clipKeywords": ["南瓜", "幽灵"],
+      "once": true
+    },
+    "fest_christmas": {
+      "clipDir": "random",
+      "clipKeywords": ["圣诞", "拆礼物"],
+      "once": true
+    },
+    "quota_full": {
+      "clipDir": "events/balance",
+      "clipKeywords": ["满溢"],
+      "fallbackDir": "events/balance",
+      "once": true
+    },
+    "quota_jingle": {
+      "clipDir": "events/balance",
+      "clipKeywords": ["叮当"],
+      "fallbackDir": "events/balance",
+      "once": true
+    },
+    "quota_normal": {
+      "clipDir": "events/balance",
+      "clipKeywords": ["如常"],
+      "fallbackDir": "events/balance",
+      "once": true
+    },
+    "quota_count": {
+      "clipDir": "events/balance",
+      "clipKeywords": ["皱眉", "数金"],
+      "fallbackDir": "events/balance",
+      "once": true
+    },
+    "quota_empty": {
+      "clipDir": "events/balance",
+      "clipKeywords": ["袋空"],
+      "fallbackDir": "events/balance",
+      "once": true
+    },
+    "quota_broke": {
+      "clipDir": "events/balance",
+      "clipKeywords": ["分文不剩"],
+      "fallbackDir": "events/balance",
+      "once": true
+    }
+  },
+  "autoIdlePoolsFromDir": {
+    "dir": "random",
+    "excludeKeywords": ["沉眠", "小憩"],
+    "buckets": {
+      "food": ["吃", "零食", "火锅", "饭", "面", "糕", "粥", "瓜", "蟹", "饺", "冰淇淋", "糖", "粽", "汤圆", "青团", "布丁", "玉米", "栗子", "红薯", "蜂蜜", "汽水", "巧克力"],
+      "talent": ["舞", "琴", "笛", "魔术", "生花", "鸽子", "换装", "礼仪", "屈膝", "吉他", "八音盒", "抛接", "木鱼"],
+      "play": ["棋", "魔方", "玩具", "气球", "陀螺", "水枪", "游戏", "秋千", "木马", "礼物", "撸猫", "毽子", "风筝", "空竹", "花绳", "叠叠乐", "骰"],
+      "deepseek": ["Token", "深度思考", "写代码", "碎碎念", "算盘", "工作"],
+      "magic": ["精灵", "蝴蝶", "泡泡", "动物", "星"],
+      "daily": ["伸懒腰", "哈欠", "刷牙", "镜子", "打瞌睡", "哼歌", "敲击", "张望", "转"],
+      "season": ["雪", "扇", "落叶", "雨", "伞", "蝉", "暖手", "遮阳", "风"]
+    }
+  },
+  "idlePools": {},
+  "poolLabels": {
+    "food": "干饭偷吃",
+    "talent": "女仆才艺",
+    "play": "摸鱼玩耍",
+    "deepseek": "深度思考",
+    "magic": "深海魔法",
+    "daily": "日常起居",
+    "season": "四季时令",
+    "other": "随机小动作"
+  },
+  "lines": {
+    "idle": [
+      "呜噜噜～小肥鱼随时听候主人差遣！",
+      "围裙系好啦，今天要打扫桌面还是写代码呀？",
+      "才、才不是大肥鱼呢！是优雅的深海小鲸鱼女仆！",
+      "咕噜咕噜…水泡冒上来了，主人是不是在忙？",
+      "只要有小鱼干和 Token，我就能一直陪着你哦～",
+      "悄悄摆动鲸鱼小尾鳍……今天桌面上风平浪静～"
+    ],
+    "pat": [
+      "唔呀～摸蓝毛会变聪明哦，主人多摸两下♪",
+      "嘿嘿，被夸奖了！小鲸鱼开心得要喷水花啦～",
+      "女仆的头饰别弄歪咯…不过主人摸的话没关系！",
+      "呜噜～好舒服，感觉整条鱼都圆润起来了…才没有胖！",
+      "蹭蹭主人的手～小肥鱼能量满格！"
+    ],
+    "pout": [
+      "喂！别一直戳我肚子啦，真的不是大肥鱼！！",
+      "哼唧！再乱戳我就把主人的茶换成海带汤哦！",
+      "鼓嘴！女仆也是有脾气的，呜噜噜……",
+      "再点一下我就要喷小水柱抗议啦！"
+    ],
+    "drag": [
+      "哇啊！鱼被捞起来啦——快放回水里！",
+      "主、主人！拎着领结会晃来晃去的啦～",
+      "呼呼～原来从高处看桌面是这种感觉呀！",
+      "抓稳小肥鱼哦，掉下去会发出“啪叽”一声的！"
+    ],
+    "sleeping": [
+      "zZz…梦到游进了满是小鱼干的深海…",
+      "呼噜……鲸鱼进入节能深潜模式……zZ",
+      "zZz…女仆值班中…绝对没有偷睡…呼…"
+    ],
+    "wake": [
+      "呜哇！鱼醒啦！刚才是在做深度思考，才不是打瞌睡！",
+      "哈啊～主人回来啦！小肥鱼立刻归位待命！",
+      "揉揉眼睛…小围裙整理好，精神满满！"
+    ],
+    "happy": [
+      "好耶！深海小女仆大胜利～🐳✨",
+      "呜噜噜～今天也是超顺利的一天！",
+      "开心得转圈圈！主人最棒啦♪"
+    ],
+    "surprised": [
+      "哇呀？！吓得蓝毛都炸起来了！",
+      "呜噜？！发生什么事啦主人？",
+      "诶诶？！鱼尾差点拍到桌子上！"
+    ],
+    "thinking": [
+      "深度思考模式启动…呜噜噜……",
+      "让本鱼潜到深海里把思路捞上来～",
+      "等等哦，这题本鱼要认真推演一下！"
+    ],
+    "listening": [
+      "收到指令！本鱼竖起鳍听着呢～",
+      "嗯嗯，主人请说，本鱼记下来了！",
+      "呜噜噜～这就开始看需求！"
+    ],
+    "reading": [
+      "翻阅资料中…本鱼眼睛很尖的！",
+      "让我看看文件里藏了什么秘密～",
+      "仔细读读看，别漏掉关键细节…"
+    ],
+    "writing": [
+      "哒哒哒～本鱼正在飞速写代码！",
+      "性价比拉满的代码出炉中～",
+      "改这里改这里，马上就能跑起来！"
+    ],
+    "searching": [
+      "深海声呐全开！正在搜寻线索～",
+      "找找看，资料肯定就在这附近！",
+      "呜噜噜，本鱼来翻翻看～"
+    ],
+    "running": [
+      "命令跑起来啦，本鱼盯紧输出中！",
+      "执行测试中…祈祷一片绿灯！",
+      "咔嚓咔嚓，工具全速运转中～"
+    ],
+    "asking": [
+      "主人～这里需要你拍板决定哦！",
+      "本鱼有个小问题想请教主人～",
+      "等你回复再继续下一步哦！"
+    ],
+    "oops": [
+      "呜哇！好像撞到礁石报错了…",
+      "诶？没跑通…本鱼再检查一下！",
+      "咕噜噜…出了点小状况，别慌！"
+    ],
+    "yawn": [
+      "哈啊……本鱼也有点犯困了呢……",
+      "呜哇…打哈欠真的会传染诶……",
+      "好想找个软软的贝壳眯一会儿…"
+    ],
+    "usage_loading": [
+      "正在帮主人查 DeepSeek 余额，稍等本鱼一下～",
+      "数一数小金库还剩多少块，很快就好！"
+    ],
+    "usage_error": [
+      "呜噜…没查到 DeepSeek 余额呢，稍后再试试吧…"
+    ],
+    "bye": [
+      "那小肥鱼先潜回深海休息啦，主人晚安/回头见～🐳",
+      "鞠躬致意～下次见面也要叫我小肥鱼哦！"
+    ],
+    "greet_morning": [
+      "早安主人～早餐和早茶都准备好了吗？",
+      "早上好呀！迎着晨光游出水面，今天也要元气满满！"
+    ],
+    "greet_noon": [
+      "中午啦～干饭时间到！主人今天吃什么呀？",
+      "午安！小肥鱼闻到香喷喷的午饭味道啦～"
+    ],
+    "greet_afternoon": [
+      "下午好主人～女仆特调下午茶时间，歇一会儿吧♪",
+      "午后有点懒洋洋的呢，陪你一起慢慢干活～"
+    ],
+    "greet_evening": [
+      "晚上好呀！辛苦一整天啦，晚上要吃顿好的犒劳自己哦～",
+      "傍晚啦，小肥鱼点亮深海小夜灯陪你！"
+    ],
+    "greet_night": [
+      "夜深啦主人～再忙也要注意休息，别熬成咸鱼干哦🌙",
+      "安静的深夜，小肥鱼会轻轻守在屏幕角落陪你的～"
+    ],
+    "fest_spring": [
+      "新年快乐主人！祝你年年有“鱼”，大吉大利🧧🐳",
+      "过年好呀～小肥鱼给主人拜年啦，红包拿来嘿嘿！"
+    ],
+    "fest_newyear": [
+      "元旦快乐！新的一年，小肥鱼也会乖乖陪在主人身边✨",
+      "新年第一天，祝主人顺风顺水、元气满满！"
+    ],
+    "fest_lantern": [
+      "元宵快乐～圆滚滚的汤圆跟小肥鱼一样可爱吧🏮",
+      "灯火闪闪，愿主人的愿望全部实现！"
+    ],
+    "fest_dragonboat": [
+      "端午安康！主人喜欢甜粽还是咸粽呀？我都想吃！",
+      "闻到粽叶香啦～顺便祝主人龙舟一样乘风破浪！"
+    ],
+    "fest_qixi": [
+      "七夕快乐～今夜银河像蔚蓝的大海一样温柔✨",
+      "祝主人每天都被温柔和星光包围♪"
+    ],
+    "fest_midautumn": [
+      "中秋快乐！月饼圆圆的，今晚一起赏月吧🌕",
+      "海上生明月～小肥鱼把最甜的那块月饼留给主人！"
+    ],
+    "fest_chongyang": [
+      "重阳安康！秋风清凉，主人记得添衣喝热茶哦🌼",
+      "登高赏菊的好日子，小肥鱼也想吃重阳糕～"
+    ],
+    "fest_halloween": [
+      "不给小鱼干就捣蛋！万圣节快乐呀🎃",
+      "呜呼呼～蓝毛小女仆变身万圣节小幽灵！"
+    ],
+    "fest_christmas": [
+      "圣诞快乐主人！小肥鱼把自己打包成礼物送给你🎄🐳",
+      "叮叮当～今晚的圣诞树蓝闪闪的好漂亮！"
+    ],
+    "quota_full": ["小金库满满当当的！主人放心用吧～"],
+    "quota_jingle": ["钱袋叮当作响，小肥鱼超安心！"],
+    "quota_normal": ["余额稳稳的，还能继续愉快地干活～"],
+    "quota_count": ["数一数余额……好像用掉一半多啦，省着点哦"],
+    "quota_empty": ["呜哇，钱袋轻飘飘的了……"],
+    "quota_broke": ["一分都不剩啦！小肥鱼要去捡贝壳赚零花钱了…"],
+    "pool_food": [
+      "干饭鱼魂觉醒！女仆也要吃饱饱才有力气干活～",
+      "啊呜啊呜…才没有偷吃，是在帮主人试毒啦！",
+      "好吃到鱼尾都在啪嗒啪嗒拍水花♪"
+    ],
+    "pool_talent": [
+      "主人请看！深海小女仆的秘密才艺时间✨",
+      "噔噔～这段表演练习了好久，记得给小肥鱼鼓掌哦！",
+      "优雅的礼仪和舞步，小肥鱼样样精通♪"
+    ],
+    "pool_play": [
+      "工作之余适当摸摸鱼，效率才会翻倍嘛～",
+      "嘿嘿，这个超好玩！主人要不要一起玩一会儿？",
+      "开心玩耍中～咕噜咕噜冒泡泡！"
+    ],
+    "pool_deepseek": [
+      "深度思考中…脑海里涌出好多蓝色灵感气泡！",
+      "呜噜噜，让我好好推演一下这个逻辑～",
+      "Token 咔嚓咔嚓，补充深海算力！"
+    ],
+    "pool_magic": [
+      "深海魔法发动！亮晶晶的水光飘起来啦✨",
+      "呼——吹一串蓝色的梦幻泡泡送给主人～",
+      "小动物们好像也很喜欢蓝毛女仆呢♪"
+    ],
+    "pool_daily": [
+      "整理一下女仆裙摆，随时保持最佳状态！",
+      "嗯——伸个懒腰，游一圈活动活动筋骨～",
+      "♪ 啦啦啦～大海呀全是水，小肥鱼呀真可爱～"
+    ],
+    "pool_season": [
+      "这个季节的氛围真舒服呀～",
+      "应季小动作，和主人一起感受四季变化✨"
+    ],
+    "pool_other": [
+      "呜噜噜～小肥鱼自己找点乐子玩一会儿♪",
+      "主人专注做事吧，我在旁边乖乖陪着你～",
+      "悄悄活动一下，免得变成呆呆鱼！"
+    ]
+  },
+  "clipLines": {}
+}

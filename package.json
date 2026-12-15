@@ -1,0 +1,20 @@
+{
+  "name": "pet3",
+  "version": "0.1.0",
+  "description": "三人桌面宠物（Claudia / 吉米乃 / 小肥鱼）与统一控制面板",
+  "main": "main/main.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "koffi": "^3.4.1"
+  },
+  "private": true,
+  "author": "pet3 contributors"
+}

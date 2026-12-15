@@ -1,0 +1,47 @@
+{
+  "appId": "io.github.pet3.desktop",
+  "productName": "三人桌宠",
+  "copyright": "非官方同人项目；代码 MIT，角色素材 CC BY-NC-SA 4.0（非商用）",
+  "electronDist": "node_modules/electron/dist",
+  "asar": false,
+  "npmRebuild": false,
+  "compression": "normal",
+  "electronLanguages": ["zh-CN", "en-US"],
+  "directories": { "output": "dist", "buildResources": "build" },
+  "files": [
+    "main/**",
+    "preload/**",
+    "renderer/**",
+    "characters/**",
+    "assets/**",
+    "!assets/claudia/stills/**",
+    "vendor/**",
+    "integrations/**",
+    "tools/ocr.ps1",
+    "tools/grant-fps-permission.ps1",
+    "README.md",
+    "LICENSE",
+    "NOTICE.md",
+    "package.json"
+  ],
+  "extraFiles": ["LICENSE", "NOTICE.md"],
+  "win": {
+    "target": [{ "target": "nsis", "arch": ["x64"] }],
+    "executableName": "pet3",
+    "icon": "assets/app/icon.png"
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowElevation": false,
+    "allowToChangeInstallationDirectory": true,
+    "installerLanguages": ["zh_CN"],
+    "language": "2052",
+    "include": "build/installer.nsh",
+    "artifactName": "pet3-setup-${version}.${ext}",
+    "createDesktopShortcut": true,
+    "shortcutName": "三人桌宠",
+    "deleteAppDataOnUninstall": false
+  },
+  "publish": null
+}

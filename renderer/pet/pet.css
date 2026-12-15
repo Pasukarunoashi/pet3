@@ -1,0 +1,168 @@
+:root {
+  --accent: #7c5ce6;
+  --ink: #2b2440;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: "Microsoft YaHei UI", "PingFang SC", "Segoe UI", sans-serif;
+  pointer-events: none;
+}
+
+#wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 4px 6px 2px;
+}
+
+/* ---- 台词气泡（位于角色头顶，颜色使用角色 accent） ---- */
+#bubble {
+  position: relative;
+  z-index: 10;
+  max-width: 92%;
+  margin-bottom: -14px;
+  padding: 5px 10px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1.8px solid var(--accent);
+  color: var(--ink);
+  font-size: clamp(10.5px, 4.1vw, 13.5px);
+  font-weight: 600;
+  line-height: 1.38;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(24, 24, 48, 0.16);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  pointer-events: auto;
+  cursor: default;
+}
+
+#bubble-content {
+  max-height: 92px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  white-space: pre-line;
+  word-break: break-word;
+  padding-right: 1px;
+}
+
+#bubble.long #bubble-content {
+  text-align: left;
+  font-weight: 500;
+}
+
+#bubble-content::-webkit-scrollbar {
+  width: 4px;
+}
+
+#bubble-content::-webkit-scrollbar-thumb {
+  background: rgba(124, 92, 230, 0.35);
+  border-radius: 4px;
+}
+
+#bubble-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  background: rgba(255, 255, 255, 0.97);
+  border-right: 1.8px solid var(--accent);
+  border-bottom: 1.8px solid var(--accent);
+  transform: rotate(45deg);
+}
+
+#bubble.hide {
+  opacity: 0;
+  transform: translateY(5px) scale(0.95);
+  pointer-events: none;
+}
+
+/* ---- 角色舞台与双缓冲视频容器 ---- */
+#stage {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 76%;
+  pointer-events: none;
+}
+
+#impact {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 94%;
+  pointer-events: none;
+}
+
+#video-viewport {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pet-video {
+  position: absolute;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+  pointer-events: none;
+  object-fit: fill;
+}
+
+/* 新画面立刻完全显示，只让旧画面淡出；两层同时半透明会让角色每次换动作都“闪”一下 */
+.pet-video.on {
+  opacity: 1;
+  transition: none;
+}
+
+html.over-pet,
+html.over-pet body {
+  cursor: grab;
+}
+
+html.pressing,
+html.pressing body {
+  pointer-events: auto;
+}
+
+html.dragging,
+html.dragging body {
+  cursor: grabbing;
+}
+
+/* ---- 退出道别淡出 ---- */
+#impact.m-leave {
+  animation: leaveFade 0.58s ease-in forwards;
+}
+
+@keyframes leaveFade {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(26px) scale(0.92);
+  }
+}

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <title>框选识别文字</title>
+  <link rel="stylesheet" href="ocr-overlay.css">
+</head>
+<body>
+  <div id="backdrop"></div>
+  <div id="hint">拖动鼠标框选文字区域 · Esc 或右键取消</div>
+  <div id="selection" hidden>
+    <div id="size-tag">0 × 0</div>
+  </div>
+  <script src="ocr-overlay.js"></script>
+</body>
+</html>

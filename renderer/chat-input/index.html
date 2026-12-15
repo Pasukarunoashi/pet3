@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <title>聊天</title>
+  <link rel="stylesheet" href="chat-input.css">
+</head>
+<body>
+  <div class="chat-card" id="chat-card">
+    <div class="chat-header">
+      <div class="chat-title">
+        <span class="dot" id="char-dot"></span>
+        <span id="char-label">聊天</span>
+      </div>
+      <span class="chat-hint">Enter 发送 · Esc 关闭</span>
+    </div>
+    <div class="chat-row">
+      <input
+        id="chat-input"
+        type="text"
+        maxlength="2000"
+        autocomplete="off"
+        placeholder="说点什么…"
+      >
+      <button id="btn-send" type="button">发送</button>
+    </div>
+  </div>
+  <script src="chat-input.js"></script>
+</body>
+</html>

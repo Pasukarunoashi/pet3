@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>三人桌宠</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">3P</div>
+        <div class="brand-text">
+          <div class="brand-title">三人桌宠</div>
+          <div class="brand-sub" id="sidebar-subtitle">Claudia · 吉米乃 · 小肥鱼</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="sidebar-nav">
+        <button class="nav-item active" data-tab="overview">总览</button>
+        <button class="nav-item" data-tab="characters">角色</button>
+        <button class="nav-item" data-tab="interactions">互动</button>
+        <button class="nav-item" data-tab="connections">连接</button>
+        <button class="nav-item" data-tab="actions">动作库</button>
+        <button class="nav-item" data-tab="extensions">扩展功能</button>
+        <button class="nav-item" data-tab="general">通用</button>
+        <button class="nav-item" data-tab="about">关于与授权</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="dnd-indicator" id="sidebar-dnd-badge" hidden>勿扰模式已开启</span>
+        <span class="version-pill" id="sidebar-version">v0.1.0</span>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <!-- 1. 总览 -->
+      <section class="tab-page active" id="tab-overview">
+        <header class="page-header">
+          <div>
+            <h1>总览</h1>
+            <p class="page-desc">实时查看三位桌宠的状态、额度并快速切换控制</p>
+          </div>
+          <div class="quick-actions">
+            <button class="btn" id="btn-toggle-hide-all">全部隐藏</button>
+            <button class="btn" id="btn-toggle-mute-all">全部静音</button>
+            <button class="btn btn-dnd" id="btn-toggle-dnd" title="全部隐藏 + 静音 + 暂停待机动作，再点恢复">勿扰模式</button>
+          </div>
+        </header>
+
+        <div class="card-grid three-cols" id="overview-char-cards"></div>
+
+        <div class="panel-card">
+          <div class="card-header-row">
+            <div>
+              <h2>角色互动</h2>
+              <p class="muted">控制三位桌宠之间的多角色联动小剧场，与「互动」页实时同步</p>
+            </div>
+          </div>
+
+          <div class="inline-switch-grid">
+            <label class="mini-switch-card">
+              <div>
+                <div class="item-title">派活小剧场</div>
+                <div class="item-desc">agy 启动时 Claudia 派活、吉米乃接活交差</div>
+              </div>
+              <input type="checkbox" class="toggle" data-inter="delegateTheater">
+            </label>
+
+            <label class="mini-switch-card">
+              <div>
+                <div class="item-title">走动和偶遇</div>
+                <div class="item-desc">空闲角色走近同伴并触发双人小互动</div>
+              </div>
+              <input type="checkbox" class="toggle" data-inter="walkAndMeet">
+            </label>
+
+            <label class="mini-switch-card">
+              <div>
+                <div class="item-title">节日同框</div>
+                <div class="item-desc">节日当天所有可见角色同步庆祝送祝福</div>
+              </div>
+              <input type="checkbox" class="toggle" data-inter="festivalTogether">
+            </label>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>互动与活跃频率</span>
+              <strong id="overview-freq-val">1.0×</strong>
+            </div>
+            <input type="range" min="0.5" max="2.0" step="0.1" value="1.0" data-inter-freq="true" id="overview-freq-slider">
+            <div class="slider-hints"><span>安静 0.5×</span><span>标准 1.0×</span><span>活泼 2.0×</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 角色 -->
+      <section class="tab-page" id="tab-characters">
+        <header class="page-header">
+          <div>
+            <h1>角色设置</h1>
+            <p class="page-desc">单独调整每位桌宠的显示名称、尺寸、声音与生活节奏，改动立即生效</p>
+          </div>
+        </header>
+
+        <div class="segmented-tabs" id="char-sub-tabs"></div>
+
+        <div class="panel-card" id="char-settings-card">
+          <div class="form-row">
+            <div class="form-label">
+              <div class="item-title">显示名称</div>
+              <div class="item-desc">用于面板与窗口标题显示</div>
+            </div>
+            <input type="text" class="text-input" id="char-input-name" maxlength="24" placeholder="输入角色名字">
+          </div>
+
+          <div class="form-row">
+            <div class="form-label">
+              <div class="item-title">显示此角色</div>
+              <div class="item-desc">关闭后窗口隐藏，可在面板或托盘随时恢复</div>
+            </div>
+            <input type="checkbox" class="toggle" id="char-toggle-visible">
+          </div>
+
+          <div class="form-row slider-form-row">
+            <div class="form-label">
+              <div class="item-title">角色大小</div>
+              <div class="item-desc">60% ~ 160% 等比缩放（默认 300×300）</div>
+            </div>
+            <div class="slider-control">
+              <input type="range" min="60" max="160" step="5" id="char-range-scale">
+              <span class="range-value" id="char-val-scale">100%</span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-label">
+              <div class="item-title">声音开关</div>
+              <div class="item-desc" id="char-sound-hint">开启后播放对应动作音效</div>
+            </div>
+            <input type="checkbox" class="toggle" id="char-toggle-sound">
+          </div>
+
+          <div class="form-row slider-form-row">
+            <div class="form-label">
+              <div class="item-title">音效音量</div>
+              <div class="item-desc">单独调节此角色的音效音量</div>
+            </div>
+            <div class="slider-control">
+              <input type="range" min="0" max="100" step="5" id="char-range-volume">
+              <span class="range-value" id="char-val-volume">65%</span>
+            </div>
+          </div>
+
+          <div class="form-row slider-form-row">
+            <div class="form-label">
+              <div class="item-title">闲聊与小动作频率</div>
+              <div class="item-desc">待机时触发随机动作的平均间隔（40 ~ 120 秒）</div>
+            </div>
+            <div class="slider-control">
+              <input type="range" min="40" max="120" step="5" id="char-range-chat">
+              <span class="range-value" id="char-val-chat">65 秒</span>
+            </div>
+          </div>
+
+          <div class="form-row slider-form-row">
+            <div class="form-label">
+              <div class="item-title">睡觉等待时间</div>
+              <div class="item-desc">无交互多久后进入小憩沉眠状态</div>
+            </div>
+            <div class="slider-control">
+              <input type="range" min="2" max="60" step="1" id="char-range-sleep">
+              <span class="range-value" id="char-val-sleep">10 分钟</span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-label">
+              <div class="item-title">桌面位置</div>
+              <div class="item-desc" id="char-pos-desc">主屏右下角默认排布</div>
+            </div>
+            <button class="btn" id="char-btn-reset-pos">回到默认位置</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 互动 -->
+      <section class="tab-page" id="tab-interactions">
+        <header class="page-header">
+          <div>
+            <h1>互动小剧场</h1>
+            <p class="page-desc">主进程导演统一调度三位角色的走动、对白与联动演出；点击或拖拽参演角色可随时打断</p>
+          </div>
+          <span class="inline-feedback" id="scene-run-feedback" hidden></span>
+        </header>
+
+        <div class="panel-card">
+          <div class="card-header-row">
+            <div>
+              <h2>剧情开关与试演</h2>
+              <p class="muted">「立即上演」会忽略冷却时间，直接让当前可见角色演出对应小剧场</p>
+            </div>
+          </div>
+          <div id="scenes-list"></div>
+        </div>
+
+        <div class="panel-card">
+          <h2>节奏与移动参数</h2>
+          <div class="form-row slider-form-row">
+            <div class="form-label">
+              <div class="item-title">互动频率</div>
+              <div class="item-desc">影响待机小动作节奏及「走动和偶遇」的触发间隔（基础 4~8 分钟）</div>
+            </div>
+            <div class="slider-control">
+              <input type="range" min="0.5" max="2.0" step="0.1" value="1.0" data-inter-freq="true" id="inter-freq-slider">
+              <span class="range-value" id="inter-freq-val">1.0×</span>
+            </div>
+          </div>
+
+          <div class="form-row slider-form-row">
+            <div class="form-label">
+              <div class="item-title">自己溜达</div>
+              <div class="item-desc">空闲时单独在桌面上左右走一小段的频率（关闭 / 偶尔 / 适中 / 常常）</div>
+            </div>
+            <div class="slider-control">
+              <input type="range" min="0" max="3" step="1" value="2" id="inter-wander-slider">
+              <span class="range-value" id="inter-wander-val">适中</span>
+            </div>
+          </div>
+
+          <div class="form-row slider-form-row">
+            <div class="form-label">
+              <div class="item-title">走动速度</div>
+              <div class="item-desc">移动跟着走路动画的步子走；调快调慢会同时改变动画的播放速度（默认 1.0×）</div>
+            </div>
+            <div class="slider-control">
+              <input type="range" min="50" max="150" step="10" value="100" id="inter-walk-slider">
+              <span class="range-value" id="inter-walk-val">1.0×</span>
+            </div>
+          </div>
+
+          <div class="form-row slider-form-row">
+            <div class="form-label">
+              <div class="item-title">对白气泡停留时长</div>
+              <div class="item-desc">剧情对白气泡在角色头顶的默认显示时长（1.5 ~ 6.0 秒）</div>
+            </div>
+            <div class="slider-control">
+              <input type="range" min="1.5" max="6.0" step="0.5" value="3.0" id="inter-bubble-slider">
+              <span class="range-value" id="inter-bubble-val">3.0 秒</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-header-row">
+            <div>
+              <h2>最近上演</h2>
+              <p class="muted">记录最近 10 次多角色互动演出的时间、剧情与参演角色</p>
+            </div>
+          </div>
+          <div id="scene-history-list" class="history-list"></div>
+        </div>
+      </section>
+
+      <!-- 4. 连接 -->
+      <section class="tab-page" id="tab-connections">
+        <header class="page-header">
+          <div>
+            <h1>外部连接</h1>
+            <p class="page-desc">查看三位角色对应的本地状态源、额度接入状态及 DeepSeek API 配置</p>
+          </div>
+          <button class="btn btn-primary" id="btn-check-connections">检测</button>
+        </header>
+
+        <div class="stack-list" id="connections-list"></div>
+
+        <div class="panel-card ds-config-card" id="deepseek-config-card">
+          <div class="card-header-row">
+            <div>
+              <h2>DeepSeek 余额设置（小肥鱼）</h2>
+              <p class="muted">API Key 仅在主进程使用 Electron safeStorage 加密保存，绝不回传给界面</p>
+            </div>
+            <span class="tag tag-subtle" id="ds-key-status-badge">未设置</span>
+          </div>
+
+          <div class="form-row ds-key-row">
+            <div class="form-label">
+              <div class="item-title">DeepSeek API Key</div>
+              <div class="item-desc">用于定时查询 <code>api.deepseek.com/user/balance</code>；未设置时将只读兜底旧版缓存</div>
+            </div>
+            <div class="ds-key-controls">
+              <input type="password" class="text-input ds-key-input" id="ds-api-key-input" placeholder="输入 DeepSeek API Key (sk-...)" autocomplete="off">
+              <button class="btn btn-primary btn-small" id="ds-btn-save-key">保存</button>
+              <button class="btn btn-small" id="ds-btn-clear-key">清除</button>
+              <button class="btn btn-small" id="ds-btn-query-balance">立即查询</button>
+            </div>
+          </div>
+          <div class="ds-feedback" id="ds-key-feedback" hidden></div>
+
+          <div class="form-row slider-form-row">
+            <div class="form-label">
+              <div class="item-title">自动查询间隔</div>
+              <div class="item-desc">设置 Key 后后台自动刷新 DeepSeek 余额的间隔（10 ~ 240 分钟）</div>
+            </div>
+            <div class="slider-control">
+              <input type="range" min="10" max="240" step="5" value="30" id="ds-poll-slider">
+              <span class="range-value" id="ds-poll-val">30 分钟</span>
+            </div>
+          </div>
+
+          <div class="form-row ds-thresholds-row">
+            <div class="form-label">
+              <div class="item-title">余额档位阈值（元）</div>
+              <div class="item-desc">对应动作：≥满溢 / ≥叮当 / ≥如常 / ≥皱眉，其余 &gt;0 为袋空如洗、=0 或不可用为分文不剩</div>
+            </div>
+            <div class="threshold-grid">
+              <label class="threshold-item">
+                <span>钱袋满溢 ≥</span>
+                <input type="number" class="num-input" id="ds-th-full" min="0" step="1" value="50">
+              </label>
+              <label class="threshold-item">
+                <span>金袋叮当 ≥</span>
+                <input type="number" class="num-input" id="ds-th-jingle" min="0" step="1" value="20">
+              </label>
+              <label class="threshold-item">
+                <span>钱袋如常 ≥</span>
+                <input type="number" class="num-input" id="ds-th-normal" min="0" step="1" value="10">
+              </label>
+              <label class="threshold-item">
+                <span>数金皱眉 ≥</span>
+                <input type="number" class="num-input" id="ds-th-count" min="0" step="0.5" value="3">
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. 动作库 -->
+      <section class="tab-page" id="tab-actions">
+        <header class="page-header">
+          <div>
+            <h1>动作库</h1>
+            <p class="page-desc">点击任意动作即可让角色当场表演；可勾选屏蔽不希望在待机中自动出现的动作</p>
+          </div>
+        </header>
+
+        <div class="actions-toolbar">
+          <div class="segmented-tabs" id="actions-char-tabs"></div>
+          <div class="actions-search-wrap">
+            <input type="search" class="text-input search-input" id="actions-search" placeholder="搜索动作名称…">
+            <span class="muted small-count" id="actions-count"></span>
+          </div>
+        </div>
+
+        <div id="actions-catalog-container" class="catalog-container"></div>
+      </section>
+
+      <!-- 6. 扩展功能 -->
+      <section class="tab-page" id="tab-extensions">
+        <header class="page-header">
+          <div>
+            <h1>扩展功能</h1>
+            <p class="page-desc">按需启用的桌面辅助能力，默认全部关闭；关闭时不启动任何子进程、定时器或全局快捷键</p>
+          </div>
+          <button class="btn btn-small" id="btn-recheck-extensions">重新检测</button>
+        </header>
+
+        <!-- 6.1 AI 聊天 -->
+        <div class="panel-card">
+          <div class="form-row">
+            <div class="form-label">
+              <div class="item-title">AI 聊天</div>
+              <div class="item-desc">双击角色或右键「和 XX 聊天…」弹出小输入框，三位角色各自用独立后端按人设回复（保留最近 8 轮内存对话）。</div>
+            </div>
+            <input type="checkbox" class="toggle" data-ext="aiChat">
+          </div>
+
+          <div class="ext-subblock">
+            <div class="form-row compact-row">
+              <div class="form-label">
+                <div class="item-title">Claudia 模型</div>
+                <div class="item-desc">Claudia 用 Claude 命令行登录的账号（按它的计费方式）、吉米乃用 Google AI Pro 额度、小肥鱼按 DeepSeek 用量计费</div>
+              </div>
+              <select class="select-input" id="ext-claudia-model">
+                <option value="default">跟随 Claude 命令行（默认）</option>
+                <option value="haiku">haiku（更快更省）</option>
+                <option value="sonnet">sonnet（更强）</option>
+              </select>
+            </div>
+
+            <div class="ext-backend-list" id="ext-chat-backends"></div>
+          </div>
+        </div>
+
+        <!-- 6.2 文字识别 -->
+        <div class="panel-card">
+          <div class="form-row">
+            <div class="form-label">
+              <div class="item-title">文字识别（OCR）</div>
+              <div class="item-desc">框选屏幕任意区域通过 Windows 自带 OCR 识别文字并自动复制，可在结果窗编辑或交给角色解释/翻译。</div>
+            </div>
+            <input type="checkbox" class="toggle" data-ext="ocr">
+          </div>
+
+          <div class="ext-subblock">
+            <div class="form-row compact-row">
+              <div class="form-label">
+                <div class="item-title">全局快捷键 <span class="tag tag-dev" id="ext-ocr-shortcut-err" hidden>快捷键被占用</span></div>
+                <div class="item-desc">默认 <code>Ctrl+Alt+O</code>，修改后点击「应用」立即生效（也可右键任意角色触发）</div>
+              </div>
+              <div class="ext-inline-controls">
+                <input type="text" class="text-input ext-shortcut-input" id="ext-ocr-shortcut" maxlength="48" placeholder="Ctrl+Alt+O">
+                <button class="btn btn-small" id="btn-ocr-apply-shortcut">应用</button>
+                <button class="btn btn-small" id="btn-ocr-start-now">框选识别</button>
+              </div>
+            </div>
+
+            <div class="form-row compact-row">
+              <div class="form-label">
+                <div class="item-title">识别语言</div>
+                <div class="item-desc">使用 Windows 本地语言包离线识别，不上传图片</div>
+              </div>
+              <select class="select-input" id="ext-ocr-lang">
+                <option value="zh-Hans-CN">中文（zh-Hans-CN）</option>
+                <option value="ja">日文（ja）</option>
+                <option value="en-US">英文（en-US）</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6.3 帧率监测 -->
+        <div class="panel-card">
+          <div class="form-row">
+            <div class="form-label">
+              <div class="item-title">游戏帧率监测 <span class="tag tag-subtle" id="ext-fps-status-tag">未开启</span></div>
+              <div class="item-desc">检测到全屏程序时使用 PresentMon 监测实时 FPS 与 1% Low，并以穿透浮窗显示在屏幕角落。</div>
+            </div>
+            <input type="checkbox" class="toggle" data-ext="fpsMonitor">
+          </div>
+
+          <div class="ext-subblock">
+            <div class="form-row compact-row">
+              <div class="form-label">
+                <div class="item-title">角标显示位置</div>
+                <div class="item-desc">距离屏幕边缘 12px，仅在全屏监测到有效帧率时显示</div>
+              </div>
+              <select class="select-input" id="ext-fps-position">
+                <option value="top-right">屏幕右上（默认）</option>
+                <option value="top-left">屏幕左上</option>
+              </select>
+            </div>
+
+            <div class="perm-callout" id="ext-fps-perm-box" hidden>
+              <div class="perm-title">需要系统性能计数权限</div>
+              <p class="perm-desc">帧率监测需要系统性能计数权限。用<strong>管理员身份</strong>打开 PowerShell 运行下面这行，然后注销并重新登录 Windows：</p>
+              <div class="perm-cmd-row">
+                <code id="ext-fps-perm-cmd">Add-LocalGroupMember -SID S-1-5-32-559 -Member ([Security.Principal.WindowsIdentity]::GetCurrent()).User.Value</code>
+                <button class="btn btn-small" id="btn-fps-copy-cmd">复制命令</button>
+                <button class="btn btn-primary btn-small" id="btn-fps-recheck">重新检测</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6.4 全屏时自动勿扰 -->
+        <div class="panel-card">
+          <div class="form-row">
+            <div class="form-label">
+              <div class="item-title">全屏时自动勿扰 <span class="tag tag-subtle" id="ext-autodnd-status-tag">未开启</span></div>
+              <div class="item-desc">检测到全屏应用或演示模式（连续确认两次）时自动隐藏桌宠并暂停互动，退出全屏后自动恢复，不修改手动「勿扰模式」开关。</div>
+            </div>
+            <input type="checkbox" class="toggle" data-ext="autoDndFullscreen">
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. 通用 -->
+      <section class="tab-page" id="tab-general">
+        <header class="page-header">
+          <div>
+            <h1>通用设置</h1>
+            <p class="page-desc">系统启动、窗口层级与应用资源占用监控</p>
+          </div>
+        </header>
+
+        <div class="panel-card">
+          <div class="form-row">
+            <div class="form-label">
+              <div class="item-title">开机自动启动</div>
+              <div class="item-desc">登录 Windows 时自动在后台启动三人桌宠</div>
+            </div>
+            <input type="checkbox" class="toggle" id="gen-toggle-autostart">
+          </div>
+
+          <div class="form-row">
+            <div class="form-label">
+              <div class="item-title">全部置顶</div>
+              <div class="item-desc">使三位角色窗口始终悬浮在普通应用窗口之上</div>
+            </div>
+            <input type="checkbox" class="toggle" id="gen-toggle-top">
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-header-row">
+            <div>
+              <h2>内存与进程占用</h2>
+              <p class="muted">每 3 秒自动刷新（Electron <code>app.getAppMetrics()</code>）</p>
+            </div>
+            <div class="metrics-summary" id="metrics-summary">加载中…</div>
+          </div>
+
+          <table class="metrics-table">
+            <thead>
+              <tr>
+                <th>PID</th>
+                <th>进程类型</th>
+                <th>内存占用</th>
+                <th>CPU</th>
+              </tr>
+            </thead>
+            <tbody id="metrics-tbody">
+              <tr><td colspan="4" class="muted">正在读取进程信息…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 8. 关于与授权 -->
+      <section class="tab-page" id="tab-about">
+        <header class="page-header">
+          <div>
+            <h1>关于与授权</h1>
+            <p class="page-desc">三人桌宠（pet3）版本信息、素材来源与开源协议说明</p>
+          </div>
+        </header>
+
+        <div class="panel-card">
+          <div class="about-hero">
+            <div class="brand-mark large">3P</div>
+            <div>
+              <h2>三人桌宠 (pet3)</h2>
+              <p class="muted">版本 <span id="about-version">0.1.0</span> · 基于 Electron 与透明 VP9 WebM 双缓冲播放架构</p>
+              <div class="license-pills">
+                <span class="tag tag-primary">程序代码：MIT License</span>
+                <span class="tag tag-stage">角色素材：CC BY-NC-SA 4.0 / 非商用</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h2>素材来源与授权声明</h2>
+          <div class="credit-list">
+            <div class="credit-item" style="--char-accent: #e8a33d;">
+              <div class="credit-title"><span class="dot"></span>Claudia（Claude 娘）</div>
+              <p class="credit-desc">来源：<strong>lokicorvus/crosspet</strong> 立绘 + <strong>hunmer/aboutme-pets</strong> <code>pets/claude</code> 动作包；视频转换与部分动作来自 <strong>kirito1207/claudia-pet</strong>。Clawd 形象的权利归 Anthropic。</p>
+              <p class="credit-license">授权：CC BY-NC-SA 4.0 / 仅限非商用使用，请保留原作者署名。</p>
+            </div>
+
+            <div class="credit-item" style="--char-accent: #9B72CB;">
+              <div class="credit-title"><span class="dot"></span>吉米乃（Gemini 娘）</div>
+              <p class="credit-desc">来源：<strong>hunmer/aboutme-pets</strong> <code>pets/gemini</code> 动作与音效 + <strong>lokicorvus/crosspet</strong> 立绘。</p>
+              <p class="credit-license">授权：CC BY-NC-SA 4.0 / 仅限非商用使用，请保留原作者署名。</p>
+            </div>
+
+            <div class="credit-item" style="--char-accent: #3b82f6;">
+              <div class="credit-title"><span class="dot"></span>小肥鱼（DeepSeek 娘）</div>
+              <p class="credit-desc">来源：<strong>PC2005-cloud/dsh-pet</strong>（https://github.com/PC2005-cloud/dsh-pet）。形象「大肥鱼」：原型「溟月」出自 B 站 <strong>@上善无形</strong>，女仆鲸鱼娘设计出自 B 站 <strong>@ZipZipPipe</strong>。</p>
+              <p class="credit-license">授权：CC BY-NC-SA 4.0 / 不可以任何形式商业化，公开二创须附上游仓库地址。</p>
+            </div>
+
+            <div class="credit-item" style="--char-accent: #22a06b;">
+              <div class="credit-title"><span class="dot"></span>第三方组件致谢</div>
+              <p class="credit-desc"><strong>koffi</strong>（Windows FFI，MIT License）· <strong>Intel PresentMon</strong>（帧率采集，MIT License）。</p>
+              <p class="credit-license">授权：MIT License，详见 NOTICE.md。</p>
+            </div>
+
+            <div class="credit-item" style="--char-accent: #8a8f98;">
+              <div class="credit-title"><span class="dot"></span>非官方同人项目</div>
+              <p class="credit-desc">本项目免费、非商用，与 Anthropic、Google、DeepSeek 均无关联，也未获其认可。Claude、Gemini、DeepSeek 等名称是各自公司的商标，仅用于指代对应产品。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="panel.js"></script>
+</body>
+</html>

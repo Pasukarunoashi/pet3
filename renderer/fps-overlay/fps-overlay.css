@@ -1,0 +1,35 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fps-pill {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(14, 17, 28, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #7ef2a6;
+  font-family: Consolas, "JetBrains Mono", "Microsoft YaHei UI", monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+}
+
+[hidden] { display: none !important; }

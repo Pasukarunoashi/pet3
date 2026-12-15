@@ -1,0 +1,127 @@
+:root {
+  --accent: #7c5ce6;
+  --surface: rgba(255, 255, 255, 0.97);
+  --border: rgba(124, 92, 230, 0.35);
+  --text: #1f2335;
+  --muted: #6e7590;
+  --input-bg: #f5f6fb;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: rgba(28, 31, 46, 0.97);
+    --border: rgba(155, 125, 255, 0.4);
+    --text: #eef0f8;
+    --muted: #98a0bd;
+    --input-bg: #25293d;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  font-family: "Microsoft YaHei UI", "PingFang SC", "Segoe UI", sans-serif;
+}
+
+.chat-card {
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
+  margin: 4px;
+  padding: 8px 10px;
+  border-radius: 13px;
+  background: var(--surface);
+  border: 1.6px solid var(--accent);
+  box-shadow: 0 6px 18px rgba(18, 22, 44, 0.22);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chat-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.chat-hint {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.chat-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#chat-input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--input-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  outline: none;
+}
+
+#chat-input:focus {
+  border-color: var(--accent);
+}
+
+#chat-input:disabled {
+  opacity: 0.65;
+}
+
+#btn-send {
+  appearance: none;
+  border: none;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+#btn-send:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+[hidden] { display: none !important; }

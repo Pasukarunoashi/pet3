@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <title>文字识别结果</title>
+  <link rel="stylesheet" href="ocr-result.css">
+</head>
+<body>
+  <div class="result-card">
+    <div class="result-header">
+      <div class="result-title">
+        <span class="dot" id="char-dot"></span>
+        <span>文字识别结果</span>
+      </div>
+      <button class="icon-close" id="btn-x" type="button" title="关闭 (Esc)">×</button>
+    </div>
+
+    <div class="result-notice" id="notice"></div>
+
+    <textarea id="ocr-text" placeholder="未识别到文字…" spellcheck="false"></textarea>
+
+    <div class="result-footer">
+      <div class="footer-left">
+        <button class="btn" id="btn-copy" type="button">复制</button>
+        <button class="btn btn-accent" id="btn-ask" type="button">让吉米乃解释/翻译</button>
+      </div>
+      <button class="btn" id="btn-close" type="button">关闭</button>
+    </div>
+    <div class="ask-hint" id="ask-hint" hidden>请先在控制面板「扩展功能」页开启 AI 聊天</div>
+  </div>
+  <script src="ocr-result.js"></script>
+</body>
+</html>
