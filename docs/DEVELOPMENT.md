@@ -41,7 +41,7 @@ pet3/
     pet/
       index.html  pet.js  pet.css      # 透明角色窗口（以 ?id=claudia|gemini|fish 区分）
     panel/
-      index.html  panel.js  panel.css  # 控制面板（总览/角色/互动/连接/动作库/扩展/通用/关于）
+      index.html  panel.js  panel.css  # 控制面板（总览/角色/互动/动作库/聊天与工具/连接/设置/关于）
     chat-input/                # 独立无边框聊天输入浮窗
     ocr-overlay/               # 全屏透明暗色 OCR 框选遮罩
     ocr-result/                # OCR 结果可编辑浮窗（复制 / 交给角色解释翻译）
@@ -113,10 +113,16 @@ pet3/
   - `parallel` / `onlyIfIdle` / `optional` / `chance`: 并行、忙碌时仅说话、可选角色、触发概率
 - **`dialogues.json`**：定义 `callNames`（各角色对同伴的专属称呼，替换台词中的 `{other}`）以及 `lines[key][charId]` 台词数组（同键下自动避免连续重复）。
 
+## 提醒与专注
+
+`main/reminders.js` 负责专注计时和喝水 / 起身提醒，台词与动作在 `characters/reminders.json`。优先让空闲的在场角色开口，没人在场时用系统通知；专注、勿扰和全屏时先攒着。设置在 `settings.reminders`。
+
+控制面板隐藏 60 秒后会销毁以释放内存，再次打开时重建。
+
 ## 外部状态连接与安全
 
-- **Claudia ← Claude Code**：每 0.5 秒读取 `%USERPROFILE%\.claudia\state\claude-state.json`（超过 2 分钟未更新视为空闲），并读取 `claude-quota.json` 展示 5 小时 / 本周额度条。
-- **吉米乃 ← agy**：通过 `execFile` 调用 `agy.exe usage`（自动查找：环境变量 `PET3_AGY_EXE` → `%LOCALAPPDATA%\agy\bin` → `PATH`）（最多每 5 分钟自动查询一次 + 支持手动查）并用 `tasklist.exe` 每 5 秒检测 `agy.exe` 进程状态（查额度触发的短暂进程会被 `ignoreProcUntil` 过滤，不误判为派活）。
+- **Claudia ← Claude Code**：每 0.5 秒检查 `%USERPROFILE%\.claudia\state\claude-state.json`，文件变了才重新读取（超过 2 分钟未更新视为空闲），并读取 `claude-quota.json` 展示 5 小时 / 本周额度条。
+- **吉米乃 ← agy**：通过 `execFile` 调用 `agy.exe usage`（自动查找：环境变量 `PET3_AGY_EXE` → `%LOCALAPPDATA%\agy\bin` → `PATH`）（最多每 5 分钟自动查询一次 + 支持手动查）并每 5 秒用 `main/win-process.js`（koffi 直接查询系统，失败才退回 `tasklist.exe`）检测 `agy.exe` 进程状态（查额度触发的短暂进程会被 `ignoreProcUntil` 过滤，不误判为派活）。
 - **小肥鱼 ← DeepSeek**：
   - **DSH 工作状态**：每 0.5 秒增量读取 `%APPDATA%\dsh-pet-bridge\dsh-*.jsonl`（兼容旧版 `dsh.jsonl`），启动时定位到文件末尾不回放历史，文件轮转截断时自动从头读取；超过 2 分钟无新事件回退空闲。
   - **DeepSeek 余额**：在控制面板「连接」页填写 DeepSeek API Key，主进程调用 Electron `safeStorage.encryptString` 加密后以 base64 写入设置（`safeStorage` 不可用时拒绝保存），**密文与明文均绝不回传给渲染进程或写入日志**。使用 `net.fetch` 请求 `GET https://api.deepseek.com/user/balance`（15 秒超时），默认每 30 分钟查询一次（面板可调 10~240 分钟），并支持自定义余额档位阈值与右键「查余额」。未设置 Key 时只读兜底 `%APPDATA%\dsh-pet-standalone-webm-chat\balance_cache.json` 并标注旧版缓存时间。
@@ -124,7 +130,7 @@ pet3/
 
 ## 第三阶段：扩展功能（默认全部关闭）
 
-所有扩展功能在控制面板「扩展功能」页按需开启，关闭时不启动任何子进程、定时器或全局快捷键，开关切换立即生效：
+所有扩展功能在控制面板「聊天与工具」页按需开启，关闭时不启动任何子进程、定时器或全局快捷键，开关切换立即生效：
 
 - **AI 聊天（`extensions.aiChat`）**：
   - 双击角色或右键「和 XX 聊天…」弹出独立置顶输入浮窗（Enter 发送、Esc/失焦关闭）；等待时角色进入思考姿态，聊天期间导演将其视为忙不打扰。

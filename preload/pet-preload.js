@@ -23,6 +23,7 @@ contextBridge.exposeInMainWorld('petApi', {
 
   onSettingsChanged: cb => subscribe('settings:changed', cb),
   onRuntimeState: cb => subscribe('pet:runtime-state', cb),
+  onReminder: cb => subscribe('pet:reminder', cb),
   onChatState: cb => subscribe('pet:chat-state', cb),
   onExternalState: cb => subscribe('pet:external-state', cb),
   onQuotaLoading: cb => subscribe('pet:quota-loading', cb),

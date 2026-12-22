@@ -8,6 +8,7 @@ const { execFile } = require('child_process')
 const { parseAgyUsage } = require('./usage-parser')
 const { FishSource } = require('./fish-source')
 const { AGY_EXE, displayPath } = require('./cli-paths')
+const { findPidsByName, getCommandLine } = require('./win-process')
 
 const CLAUDE_STATE_PATH = path.join(os.homedir(), '.claudia', 'state', 'claude-state.json')
 const CLAUDE_QUOTA_PATH = path.join(os.homedir(), '.claudia', 'state', 'claude-quota.json')
@@ -18,6 +19,15 @@ const CLAUDE_QUOTA_POLL_MS = 2500
 const CLAUDE_STALE_SEC = 120
 const AGY_PROC_POLL_MS = 5000
 const AGY_USAGE_INTERVAL_MS = 5 * 60 * 1000
+// agy 的查询和维护类子命令：跑这些不算「派活给 Gemini」
+const AGY_TOOL_SUBCOMMANDS = new Set(['usage', 'models', 'update', 'install', 'changelog', 'mcp', 'plugin', 'plugins',
+  'conversations', 'agent', 'agents', 'help', 'acp', 'mic-serve', 'remote-control', '--version', '--help', '-h'])
+
+function classifyAgyCommandLine(commandLine) {
+  const args = String(commandLine || '').trim().replace(/^\s*"[^"]*"\s*|^\s*\S+\s*/, '')
+  const first = (args.match(/^(\S+)/) || [])[1] || ''
+  return AGY_TOOL_SUBCOMMANDS.has(first.toLowerCase()) ? 'tool' : 'task'
+}
 
 class SourcesManager extends EventEmitter {
   constructor(settingsStore = null) {
@@ -39,6 +49,9 @@ class SourcesManager extends EventEmitter {
       quotaUpdatedAt: null,
       lastQuotaRaw: '',
     }
+    // 上次读到的状态文件内容；文件没变时不重复读盘
+    this.claudeFileCache = { key: '', data: null }
+    this.claudeQuotaKey = ''
 
     this.agy = {
       exePath: AGY_EXE,
@@ -64,7 +77,6 @@ class SourcesManager extends EventEmitter {
     const num = Number(pid)
     if (!Number.isFinite(num) || num <= 0) return
     this.ownAgyPids.add(num)
-    if (!this.agyPidKind) this.agyPidKind = new Map()
     this.agyPidKind.set(num, 'tool')
   }
 
@@ -191,6 +203,7 @@ class SourcesManager extends EventEmitter {
     try {
       stat = fs.statSync(CLAUDE_STATE_PATH)
     } catch {
+      this.claudeFileCache = { key: '', data: null }
       if (this.claude.fileExists || this.claude.connected || this.claude.active) {
         this.claude.fileExists = false
         this.claude.connected = false
@@ -209,16 +222,16 @@ class SourcesManager extends EventEmitter {
     this.claude.fileExists = true
     this.claude.connected = true
 
-    let data = null
-    try {
-      const raw = fs.readFileSync(CLAUDE_STATE_PATH, 'utf8')
-      if (!raw.trim()) return
-      data = JSON.parse(raw)
-    } catch {
-      // 文件可能正在写入，静默忽略
-      return
+    const cacheKey = `${mtimeMs}:${stat.size}`
+    if (this.claudeFileCache.key !== cacheKey) {
+      try {
+        this.claudeFileCache = { key: cacheKey, data: JSON.parse(fs.readFileSync(CLAUDE_STATE_PATH, 'utf8')) }
+      } catch {
+        // 文件可能正在写入，下一轮再读
+        return
+      }
     }
-
+    const { data } = this.claudeFileCache
     if (!data || typeof data !== 'object') return
 
     const nowSec = Date.now() / 1000
@@ -267,8 +280,14 @@ class SourcesManager extends EventEmitter {
     try {
       const stat = fs.statSync(CLAUDE_QUOTA_PATH)
       mtimeMs = stat.mtimeMs
+      const cacheKey = `${mtimeMs}:${stat.size}`
+      if (cacheKey === this.claudeQuotaKey) return
       raw = fs.readFileSync(CLAUDE_QUOTA_PATH, 'utf8')
-    } catch {
+      JSON.parse(raw)
+      this.claudeQuotaKey = cacheKey
+    } catch (err) {
+      if (err instanceof SyntaxError) return // 正在写入，下一轮再读
+      this.claudeQuotaKey = ''
       if (this.claude.quota !== null) {
         this.claude.quota = null
         this.claude.quotaUpdatedAt = null
@@ -341,69 +360,56 @@ class SourcesManager extends EventEmitter {
   }
 
   _pollAgyProcess() {
+    const pids = findPidsByName('agy.exe')
+    if (pids) {
+      this._applyAgyPids(pids)
+      return
+    }
+    // 直接查询不可用时的后备：启动 tasklist
     execFile(
       TASKLIST_EXE,
       ['/FI', 'IMAGENAME eq agy.exe', '/FO', 'CSV', '/NH'],
-      {
-        timeout: 4000,
-        windowsHide: true,
-        maxBuffer: 256 * 1024,
-        encoding: 'utf8',
-      },
+      { timeout: 4000, windowsHide: true, maxBuffer: 256 * 1024, encoding: 'utf8' },
       (error, stdout) => {
-        if (!this.started) return
-        this.agy.procCheckedAt = Date.now()
-        if (error) return
-
-        if (this.agy.usageBusy || Date.now() < (this.agy.ignoreProcUntil || 0)) return
-        // 只有真正在干活的 agy（agy -p 派任务 / 交互会话）才算「派活给 Gemini」；
-        // agy usage / models / update 等查询和维护命令（别的程序也会调）不算
-        const pids = []
-        for (const line of String(stdout || '').split(/\r?\n/)) {
-          const m = line.match(/^"agy\.exe","(\d+)"/i)
-          if (m) pids.push(Number(m[1]))
-        }
-        if (!this.agyPidKind) this.agyPidKind = new Map()
-        for (const pid of [...this.agyPidKind.keys()]) if (!pids.includes(pid)) this.agyPidKind.delete(pid)
-        for (const pid of pids) {
-          if (this.ownAgyPids.has(pid)) {
-            this.agyPidKind.set(pid, 'tool')
-          }
-        }
-        const unknown = pids.filter(pid => !this.agyPidKind.has(pid))
-        const decide = () => {
-          const running = pids.some(pid => this.agyPidKind.get(pid) === 'task')
-          if (running !== this.agy.running) {
-            this.agy.running = running
-            this.emit('gemini-process', { running })
-            this._emitSourcesChanged()
-          }
-        }
-        if (!unknown.length) return decide()
-        Promise.all(unknown.map(pid => this._classifyAgyPid(pid).then(kind => this.agyPidKind.set(pid, kind)))).then(() => {
-          if (this.started) decide()
-        })
+        if (error || !this.started) return
+        this._applyAgyPids([...String(stdout).matchAll(/^"agy\.exe","(\d+)"/gim)].map(m => Number(m[1])))
       }
     )
   }
 
+  // 只有真正在干活的 agy（agy -p 派任务 / 交互会话）才算「派活给 Gemini」
+  _applyAgyPids(pids) {
+    this.agy.procCheckedAt = Date.now()
+    if (this.agy.usageBusy || Date.now() < this.agy.ignoreProcUntil) return
+
+    for (const pid of [...this.agyPidKind.keys()]) if (!pids.includes(pid)) this.agyPidKind.delete(pid)
+    for (const pid of pids) if (this.ownAgyPids.has(pid)) this.agyPidKind.set(pid, 'tool')
+
+    const decide = () => {
+      const running = pids.some(pid => this.agyPidKind.get(pid) === 'task')
+      if (running === this.agy.running) return
+      this.agy.running = running
+      this.emit('gemini-process', { running })
+      this._emitSourcesChanged()
+    }
+
+    const unknown = pids.filter(pid => !this.agyPidKind.has(pid))
+    if (!unknown.length) return decide()
+    Promise.all(unknown.map(async pid => this.agyPidKind.set(pid, await this._classifyAgyPid(pid)))).then(() => {
+      if (this.started) decide()
+    })
+  }
+
   // 读进程命令行判断 agy 在干什么：'task'（派任务/交互）或 'tool'（查询、维护等子命令）
-  _classifyAgyPid(pid) {
-    if (this.ownAgyPids.has(Number(pid))) return Promise.resolve('tool')
+  async _classifyAgyPid(pid) {
+    const direct = getCommandLine(pid)
+    if (direct !== null) return classifyAgyCommandLine(direct)
     return new Promise(resolve => {
       execFile(
         'powershell.exe',
         ['-NoProfile', '-NonInteractive', '-Command', `(Get-CimInstance Win32_Process -Filter "ProcessId=${Number(pid)}").CommandLine`],
         { timeout: 6000, windowsHide: true, encoding: 'utf8' },
-        (error, stdout) => {
-          if (error) return resolve('tool')
-          const cmd = String(stdout || '').trim()
-          const args = cmd.replace(/^\s*"[^"]*"\s*|^\s*\S+\s*/, '')
-          const first = (args.match(/^(\S+)/) || [])[1] || ''
-          const TOOL_SUBCOMMANDS = ['usage', 'models', 'update', 'install', 'changelog', 'mcp', 'plugin', 'plugins',
-            'conversations', 'agent', 'agents', 'help', 'acp', 'mic-serve', 'remote-control', '--version', '--help', '-h']
-          resolve(TOOL_SUBCOMMANDS.includes(first.toLowerCase()) ? 'tool' : 'task')
-        }
+        (error, stdout) => resolve(error ? 'tool' : classifyAgyCommandLine(stdout))
       )
     })
   }

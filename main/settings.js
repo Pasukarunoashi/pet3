@@ -9,6 +9,9 @@ const CHARACTER_IDS = ['claudia', 'gemini', 'fish']
 const CLAUDIA_CHAT_MODELS = ['default', 'haiku', 'sonnet']
 const OCR_LANGS = ['zh-Hans-CN', 'ja', 'en-US']
 const FPS_POSITIONS = ['top-left', 'top-right']
+const THEMES = ['system', 'light', 'dark']
+const DEFAULT_HIDE_SHORTCUT = 'Ctrl+Alt+H'
+const SAVE_DELAY_MS = 250
 
 const DEFAULT_CHARACTER_NAMES = {
   claudia: 'Claudia',
@@ -46,6 +49,10 @@ function createDefaultSettings() {
       alwaysOnTop: true,
       dnd: false,
       dndBackup: null,
+      hiddenBackup: [],
+      theme: 'system',
+      hideShortcutEnabled: false,
+      hideShortcut: DEFAULT_HIDE_SHORTCUT,
     },
     interactions: {
       delegateTheater: true,
@@ -55,10 +62,18 @@ function createDefaultSettings() {
       quotaLink: true,
       sleepContagion: true,
       frequency: 1.0,
-      walkSpeed: 120,
       walkPace: 100,
       wanderLevel: 2,
       bubbleDurationSec: 3.0,
+    },
+    reminders: {
+      water: false,
+      waterMin: 60,
+      rest: false,
+      restMin: 50,
+      focusMin: 25,
+      breakMin: 5,
+      focusQuiet: true,
     },
     deepseek: {
       apiKeyEncrypted: '',
@@ -165,6 +180,21 @@ function sanitizeDndBackup(raw) {
   return Object.keys(out).length ? out : null
 }
 
+function sanitizeReminders(raw, def) {
+  const src = raw && typeof raw === 'object' ? raw : {}
+  const flag = key => (src[key] !== undefined ? Boolean(src[key]) : def[key])
+  const minutes = (key, min, max) => Math.round(clamp(src[key], min, max, def[key]))
+  return {
+    water: flag('water'),
+    waterMin: minutes('waterMin', 15, 180),
+    rest: flag('rest'),
+    restMin: minutes('restMin', 20, 180),
+    focusMin: minutes('focusMin', 5, 120),
+    breakMin: minutes('breakMin', 1, 60),
+    focusQuiet: flag('focusQuiet'),
+  }
+}
+
 function migrateSettingsRaw(raw) {
   if (!raw || typeof raw !== 'object') return createDefaultSettings()
   const ver = Number(raw.version) || 1
@@ -182,7 +212,6 @@ function migrateSettingsRaw(raw) {
     if (migrated.interactions.pokeTease === undefined) migrated.interactions.pokeTease = true
     if (migrated.interactions.quotaLink === undefined) migrated.interactions.quotaLink = true
     if (migrated.interactions.sleepContagion === undefined) migrated.interactions.sleepContagion = true
-    if (migrated.interactions.walkSpeed === undefined) migrated.interactions.walkSpeed = 120
     if (migrated.interactions.bubbleDurationSec === undefined) migrated.interactions.bubbleDurationSec = 3.0
 
     migrated.deepseek = {
@@ -230,6 +259,10 @@ function normalizeSettings(raw) {
       alwaysOnTop: gen.alwaysOnTop !== undefined ? Boolean(gen.alwaysOnTop) : def.general.alwaysOnTop,
       dnd: Boolean(gen.dnd),
       dndBackup: sanitizeDndBackup(gen.dndBackup),
+      hiddenBackup: Array.isArray(gen.hiddenBackup) ? CHARACTER_IDS.filter(id => gen.hiddenBackup.includes(id)) : [],
+      theme: THEMES.includes(gen.theme) ? gen.theme : def.general.theme,
+      hideShortcutEnabled: Boolean(gen.hideShortcutEnabled),
+      hideShortcut: sanitizeShortcut(gen.hideShortcut, def.general.hideShortcut),
     },
     interactions: {
       delegateTheater:
@@ -245,11 +278,11 @@ function normalizeSettings(raw) {
       sleepContagion:
         inter.sleepContagion !== undefined ? Boolean(inter.sleepContagion) : def.interactions.sleepContagion,
       frequency: roundTo(clamp(inter.frequency, 0.5, 2.0, def.interactions.frequency), 1),
-      walkSpeed: Math.round(clamp(inter.walkSpeed, 60, 240, def.interactions.walkSpeed)),
       walkPace: Math.round(clamp(inter.walkPace, 50, 150, def.interactions.walkPace)),
       wanderLevel: Math.round(clamp(inter.wanderLevel, 0, 3, def.interactions.wanderLevel)),
       bubbleDurationSec: roundTo(clamp(inter.bubbleDurationSec, 1.5, 6.0, def.interactions.bubbleDurationSec), 1),
     },
+    reminders: sanitizeReminders(src.reminders, def.reminders),
     deepseek: {
       apiKeyEncrypted: encKey,
       pollIntervalMin: Math.round(clamp(ds.pollIntervalMin, 10, 240, def.deepseek.pollIntervalMin)),
@@ -295,6 +328,8 @@ class SettingsStore {
   constructor() {
     this.settings = createDefaultSettings()
     this.listeners = new Set()
+    this.positionListeners = new Set()
+    this.saveTimer = null
     this.loaded = false
   }
 
@@ -323,23 +358,48 @@ class SettingsStore {
       }
     } catch (err) {
       console.error('[pet3:settings] 读取设置失败，使用默认值:', err.message)
+      this._keepBrokenFile(filePath)
       this.settings = createDefaultSettings()
     }
     this.loaded = true
     if (needsSave) {
-      this.save()
+      this.flush()
     }
     return this.get()
   }
 
+  // 设置文件读不出来时先留一份原件，免得下一次保存直接把它盖掉
+  _keepBrokenFile(filePath) {
+    try {
+      fs.copyFileSync(filePath, `${filePath}.broken`)
+    } catch {
+      // 忽略
+    }
+  }
+
+  // 拖滑杆时一秒会改很多次，合并成停手后写一次盘
   save() {
+    if (this.saveTimer) return
+    this.saveTimer = setTimeout(() => this.flush(), SAVE_DELAY_MS)
+  }
+
+  // 立即写盘：先写临时文件再改名，中途断电也不会留下半个设置文件
+  flush() {
+    clearTimeout(this.saveTimer)
+    this.saveTimer = null
     const filePath = this.getFilePath()
+    const tmpPath = `${filePath}.tmp`
     try {
       fs.mkdirSync(path.dirname(filePath), { recursive: true })
-      fs.writeFileSync(filePath, JSON.stringify(this.settings, null, 2), 'utf8')
+      fs.writeFileSync(tmpPath, JSON.stringify(this.settings, null, 2), 'utf8')
+      fs.renameSync(tmpPath, filePath)
     } catch (err) {
       console.error('[pet3:settings] 保存设置失败:', err.message)
     }
+  }
+
+  flushIfPending() {
+    if (this.saveTimer) this.flush()
   }
 
   get() {
@@ -357,7 +417,7 @@ class SettingsStore {
     const next = this._cloneRaw()
     next.deepseek.apiKeyEncrypted = typeof base64Cipher === 'string' ? base64Cipher.trim() : ''
     this.settings = normalizeSettings(next)
-    this.save()
+    this.flush()
     return this._emitAndBroadcast(prev)
   }
 
@@ -365,6 +425,24 @@ class SettingsStore {
     if (typeof fn !== 'function') return () => {}
     this.listeners.add(fn)
     return () => this.listeners.delete(fn)
+  }
+
+  onPositionSaved(fn) {
+    this.positionListeners.add(fn)
+  }
+
+  // 记住角色走到 / 被拖到哪里。位置不影响任何行为，所以不走「设置变更」广播：
+  // 免得每次溜达完都让三个角色重新应用一遍设置、把小动作计时清零。
+  savePosition(id, x, y) {
+    const cfg = this.settings.characters[id]
+    if (!cfg || !Number.isFinite(x) || !Number.isFinite(y)) return
+    const nx = Math.round(x)
+    const ny = Math.round(y)
+    if (cfg.x === nx && cfg.y === ny) return
+    cfg.x = nx
+    cfg.y = ny
+    this.save()
+    for (const fn of this.positionListeners) fn(id, nx, ny)
   }
 
   _emitAndBroadcast(prev) {
@@ -394,6 +472,13 @@ class SettingsStore {
       if (patch.general.dnd !== undefined) {
         this._applyDndState(next, Boolean(patch.general.dnd))
       }
+      for (const key of ['theme', 'hideShortcutEnabled', 'hideShortcut']) {
+        if (patch.general[key] !== undefined) next.general[key] = patch.general[key]
+      }
+    }
+
+    if (patch.reminders && typeof patch.reminders === 'object') {
+      next.reminders = { ...next.reminders, ...patch.reminders }
     }
 
     if (patch.interactions && typeof patch.interactions === 'object') {
@@ -406,9 +491,6 @@ class SettingsStore {
       if (pi.sleepContagion !== undefined) next.interactions.sleepContagion = Boolean(pi.sleepContagion)
       if (pi.frequency !== undefined) {
         next.interactions.frequency = roundTo(clamp(pi.frequency, 0.5, 2.0, next.interactions.frequency), 1)
-      }
-      if (pi.walkSpeed !== undefined) {
-        next.interactions.walkSpeed = Math.round(clamp(pi.walkSpeed, 60, 240, next.interactions.walkSpeed))
       }
       if (pi.walkPace !== undefined) {
         next.interactions.walkPace = Math.round(clamp(pi.walkPace, 50, 150, next.interactions.walkPace))
@@ -480,10 +562,9 @@ class SettingsStore {
     const prev = this.get()
     const next = this._cloneRaw()
 
-    // 若在勿扰模式下手动打开显示或声音，自动退出勿扰并保留其余角色状态
+    // 勿扰时手动打开某一位的显示或声音：退出勿扰，其余角色继续藏着，但各自的声音设置要还回去
     if (next.general.dnd && (charPatch.visible === true || charPatch.soundEnabled === true)) {
-      next.general.dnd = false
-      next.general.dndBackup = null
+      this._leaveDnd(next, { restoreVisible: false })
     }
 
     next.characters[id] = sanitizeCharacterSettings(
@@ -512,18 +593,20 @@ class SettingsStore {
       target.general.dnd = true
       target.general.dndBackup = backup
     } else {
-      const backup = target.general.dndBackup
-      for (const id of CHARACTER_IDS) {
-        if (backup && backup[id]) {
-          target.characters[id].visible = backup[id].visible !== false
-          target.characters[id].soundEnabled = Boolean(backup[id].soundEnabled)
-        } else {
-          target.characters[id].visible = true
-        }
-      }
-      target.general.dnd = false
-      target.general.dndBackup = null
+      this._leaveDnd(target)
     }
+  }
+
+  // 退出勿扰，把进入勿扰前的声音（和显示状态）还原
+  _leaveDnd(target, { restoreVisible = true } = {}) {
+    const backup = target.general.dndBackup
+    for (const id of CHARACTER_IDS) {
+      const saved = backup?.[id]
+      if (saved) target.characters[id].soundEnabled = Boolean(saved.soundEnabled)
+      if (restoreVisible) target.characters[id].visible = saved ? saved.visible !== false : true
+    }
+    target.general.dnd = false
+    target.general.dndBackup = null
   }
 
   setDnd(enabled) {
@@ -539,8 +622,10 @@ class SettingsStore {
     const next = this._cloneRaw()
     const flag = Boolean(visible)
     if (flag && next.general.dnd) {
-      next.general.dnd = false
-      next.general.dndBackup = null
+      this._leaveDnd(next)
+    }
+    if (!flag && !next.general.dnd) {
+      next.general.hiddenBackup = CHARACTER_IDS.filter(id => next.characters[id].visible)
     }
     for (const id of CHARACTER_IDS) {
       next.characters[id].visible = flag
@@ -550,9 +635,17 @@ class SettingsStore {
     return this._emitAndBroadcast(prev)
   }
 
+  isAnyVisible() {
+    return CHARACTER_IDS.some(id => this.settings.characters[id].visible)
+  }
+
+  // 藏起来 / 叫出来。叫出来时只恢复藏之前在场的那几位，不会把平时就关着的也带出来
   toggleHideAll() {
-    const anyVisible = CHARACTER_IDS.some(id => this.settings.characters[id].visible)
-    return this.setAllVisible(!anyVisible)
+    if (this.settings.general.dnd) return this.setDnd(false)
+    if (this.isAnyVisible()) return this.setAllVisible(false)
+    const saved = this.settings.general.hiddenBackup
+    if (!saved.length) return this.setAllVisible(true)
+    return this.update({ characters: Object.fromEntries(saved.map(id => [id, { visible: true }])) })
   }
 
   toggleMuteAll() {
@@ -561,8 +654,7 @@ class SettingsStore {
     const anySound = CHARACTER_IDS.some(id => next.characters[id].soundEnabled)
     const nextSound = !anySound
     if (nextSound && next.general.dnd) {
-      next.general.dnd = false
-      next.general.dndBackup = null
+      this._leaveDnd(next)
     }
     for (const id of CHARACTER_IDS) {
       next.characters[id].soundEnabled = nextSound

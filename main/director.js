@@ -47,6 +47,7 @@ class Director extends EventEmitter {
 
     this.started = false
     this.autoDnd = false
+    this.quiet = false
     this.chatBusyChecker = null
     this.activeRun = null
     this.runSeq = 0
@@ -152,6 +153,18 @@ class Director extends EventEmitter {
       this.cancelActiveScene({ reason: 'auto-dnd' })
       this._stopDelegateBanter()
     }
+  }
+
+  // 专注计时期间：不自动溜达、偶遇或演小剧场（手动点「演一段」仍然可以）
+  setQuiet(enabled) {
+    this.quiet = Boolean(enabled)
+  }
+
+  // 能不能让她来提醒：'free' 闲着，'busy' 在干活（只能插句话），'no' 正在演戏或被拎着
+  getReminderReadiness(id) {
+    if (!this._isVisible(id) || this.stageManager.dragStates.has(id)) return 'no'
+    if (this.activeRun?.cast.has(id) || this.chatBusyChecker?.(id)) return 'no'
+    return this._isBusyExternal(id) ? 'busy' : 'free'
   }
 
   setChatBusyChecker(fn) {
@@ -323,7 +336,7 @@ class Director extends EventEmitter {
     if (!isLow) return
     const scene = this.sceneMap.get('quota_link')
     if (!scene || !this._isSceneEnabled(scene)) return
-    if (this.activeRun) return
+    if (this.activeRun || this.quiet) return
 
     const now = Date.now()
     const cooldownMs = (Number(scene.cooldownHours) || 3) * 3600 * 1000
@@ -443,7 +456,7 @@ class Director extends EventEmitter {
   }
 
   _tryAutoWander() {
-    if (this._isDnd() || this.activeRun) return
+    if (this._isDnd() || this.quiet || this.activeRun) return
     const candidates = this._getIdleCharacters().filter(id => {
       const pose = this.stageManager.getPetStatuses()?.[id]?.pose || 'idle'
       return pose === 'idle'
@@ -520,7 +533,7 @@ class Director extends EventEmitter {
 
   _tryAutoWalkAndMeet() {
     const scene = this.sceneMap.get('walk_and_meet')
-    if (!scene || !this._isSceneEnabled(scene) || this.activeRun) return
+    if (!scene || !this._isSceneEnabled(scene) || this.quiet || this.activeRun) return
 
     const idleChars = this._getIdleCharacters()
     if (idleChars.length < 2) return
@@ -620,7 +633,7 @@ class Director extends EventEmitter {
 
   _tryAutoFestival(isStartup = false) {
     const scene = this.sceneMap.get('festival_together')
-    if (!scene || !this._isSceneEnabled(scene) || this.activeRun) return
+    if (!scene || !this._isSceneEnabled(scene) || this.quiet || this.activeRun) return
 
     const activeFests = getActiveFestivals(new Date())
     if (!activeFests.length) return

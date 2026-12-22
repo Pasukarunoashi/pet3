@@ -14,6 +14,12 @@ const BASE_SIZE = 300
 const DEFAULT_GAP = 12
 const DEFAULT_MARGIN_RIGHT = 24
 const DEFAULT_MARGIN_BOTTOM = 16
+const MIN_ON_SCREEN_RATIO = 0.4
+const SIZE_PRESETS = [
+  { label: '小', scale: 75 },
+  { label: '标准', scale: 100 },
+  { label: '大', scale: 130 },
+]
 
 function toPosix(p) {
   return String(p || '').replace(/\\/g, '/')
@@ -220,6 +226,11 @@ function resolveCharacter(id) {
     }
   }
 
+  // 节日动作也会在节日期间自己做，同样可以屏蔽
+  for (const [poseName, spec] of Object.entries(resolvedPoses)) {
+    if (poseName.startsWith('fest_')) spec.clips.forEach(c => idleClipSet.add(c))
+  }
+
   // 构建控制面板“动作库”分类目录
   const actionCatalog = buildActionCatalog(id, raw, scannedClips, resolvedPoses, resolvedIdlePools, idleClipSet, fishRandomBucketOf)
 
@@ -364,8 +375,8 @@ class StageManager {
     this.windows = new Map()
     this.dragStates = new Map()
     this.petStatuses = new Map()
+    this.displacedPets = new Set()
     this.autoDnd = false
-    this.quitting = false
 
     for (const id of CHARACTER_IDS) {
       this.petStatuses.set(id, { pose: 'idle', label: '待机中', updatedAt: Date.now() })
@@ -590,7 +601,7 @@ class StageManager {
       const win = this.getPetWindow(id)
       if (!win) continue
 
-      win.setAlwaysOnTop(alwaysOnTop)
+      if (win.isAlwaysOnTop() !== alwaysOnTop) win.setAlwaysOnTop(alwaysOnTop)
 
       const charCfg = settings.characters[id]
       const prevCharCfg = prevSettings?.characters?.[id]
@@ -634,7 +645,51 @@ class StageManager {
     if (win) {
       this._setWindowBoundsSafe(win, { x: def.x, y: def.y, width: def.size, height: def.size })
     }
-    this.settingsStore.updateCharacter(id, { x: def.x, y: def.y })
+    this._rememberPosition(id, def.x, def.y)
+  }
+
+  _rememberPosition(id, x, y) {
+    this.displacedPets.delete(id)
+    this.settingsStore.savePosition(id, x, y)
+  }
+
+  _onScreenRatio(bounds) {
+    let best = 0
+    for (const { bounds: b } of screen.getAllDisplays()) {
+      const w = Math.min(bounds.x + bounds.width, b.x + b.width) - Math.max(bounds.x, b.x)
+      const h = Math.min(bounds.y + bounds.height, b.y + b.height) - Math.max(bounds.y, b.y)
+      if (w > 0 && h > 0) best = Math.max(best, (w * h) / (bounds.width * bounds.height))
+    }
+    return best
+  }
+
+  // 拔掉显示器或改了分辨率后，把掉到屏幕外的角色接回来；那块屏幕回来时再送回原位
+  keepPetsOnScreen() {
+    const settings = this.settingsStore.get()
+    for (const id of CHARACTER_IDS) {
+      const win = this.getPetWindow(id)
+      if (!win || this.dragStates.has(id)) continue
+      const bounds = win.getBounds()
+      const { x, y } = settings.characters[id]
+
+      if (this.displacedPets.has(id) && Number.isFinite(x) && Number.isFinite(y)) {
+        const home = { ...bounds, x, y }
+        if (this._onScreenRatio(home) >= MIN_ON_SCREEN_RATIO) {
+          this._setWindowBoundsSafe(win, home)
+          this.displacedPets.delete(id)
+          continue
+        }
+      }
+      if (this._onScreenRatio(bounds) >= MIN_ON_SCREEN_RATIO) continue
+
+      const wa = screen.getDisplayMatching(bounds).workArea
+      this._setWindowBoundsSafe(win, {
+        ...bounds,
+        x: Math.max(wa.x, Math.min(wa.x + wa.width - bounds.width, bounds.x)),
+        y: Math.max(wa.y, Math.min(wa.y + wa.height - bounds.height, bounds.y)),
+      })
+      this.displacedPets.add(id)
+    }
   }
 
   setIgnoreMouse(id, ignore) {
@@ -678,7 +733,7 @@ class StageManager {
     const win = this.getPetWindow(id)
     if (!win) return
     const [x, y] = win.getPosition()
-    this.settingsStore.updateCharacter(id, { x, y })
+    this._rememberPosition(id, x, y)
   }
 
   startDrag(id) {
@@ -714,7 +769,7 @@ class StageManager {
     this.dragStates.delete(id)
     if (!win || !hadDrag) return
     const [x, y] = win.getPosition()
-    this.settingsStore.updateCharacter(id, { x, y })
+    this._rememberPosition(id, x, y)
   }
 
   showContextMenu(id) {
@@ -771,14 +826,32 @@ class StageManager {
     }
 
     template.push(
+      ...(this.callbacks.getFocusMenuItems?.() || []),
+      { type: 'separator' },
       {
-        label: '静音此角色',
-        type: 'checkbox',
-        checked: !charCfg.soundEnabled,
-        click: item => {
-          this.settingsStore.updateCharacter(id, { soundEnabled: !item.checked })
-        },
+        label: '大小',
+        submenu: SIZE_PRESETS.map(preset => ({
+          label: preset.label,
+          type: 'checkbox', // 不用 radio：大小不在预设里时，radio 会自动勾上第一项
+          checked: charCfg.scale === preset.scale,
+          click: () => this.settingsStore.updateCharacter(id, { scale: preset.scale }),
+        })),
       },
+      {
+        label: '回到默认位置',
+        click: () => this.resetPosition(id),
+      },
+      // 只有带音效的角色才需要静音开关
+      ...(this.characters.get(id)?.config?.audioIds?.length
+        ? [
+            {
+              label: '静音此角色',
+              type: 'checkbox',
+              checked: !charCfg.soundEnabled,
+              click: item => this.settingsStore.updateCharacter(id, { soundEnabled: !item.checked }),
+            },
+          ]
+        : []),
       {
         label: '隐藏此角色',
         click: () => {
@@ -812,7 +885,6 @@ class StageManager {
   }
 
   destroyAll() {
-    this.quitting = true
     for (const win of this.windows.values()) {
       if (!win.isDestroyed()) {
         win.destroy()

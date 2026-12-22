@@ -2,7 +2,9 @@
 
 const fs = require('fs')
 const path = require('path')
-const { app, BrowserWindow, clipboard, ipcMain, Menu, Tray, nativeImage } = require('electron')
+const {
+  app, BrowserWindow, clipboard, globalShortcut, ipcMain, Menu, nativeImage, nativeTheme, net, screen, shell, Tray,
+} = require('electron')
 const { SettingsStore, CHARACTER_IDS } = require('./settings')
 const { StageManager } = require('./stage')
 const { SourcesManager } = require('./sources')
@@ -12,11 +14,25 @@ const { AutoDndManager } = require('./auto-dnd')
 const { AiChatManager, MAX_MESSAGE_LEN } = require('./ai-chat')
 const { OcrManager } = require('./ocr')
 const { FpsMonitorManager } = require('./fps-monitor')
+const { ReminderManager } = require('./reminders')
 
 const PROJECT_ROOT = path.resolve(__dirname, '..')
 const PANEL_HTML = path.join(PROJECT_ROOT, 'renderer', 'panel', 'index.html')
 const PANEL_PRELOAD = path.join(PROJECT_ROOT, 'preload', 'panel-preload.js')
 const TRAY_ICON_PATH = path.join(PROJECT_ROOT, 'assets', 'app', 'tray.png')
+
+const REPO = 'Pasukarunoashi/pet3'
+// 面板里能点开的网页都写死在这里，界面只能传名字，不能传任意网址
+const LINKS = {
+  repo: `https://github.com/${REPO}`,
+  releases: `https://github.com/${REPO}/releases/latest`,
+  crosspet: 'https://github.com/lokicorvus/crosspet',
+  'aboutme-pets': 'https://github.com/hunmer/aboutme-pets',
+  'claudia-pet': 'https://github.com/kirito1207/claudia-pet',
+  'dsh-pet': 'https://github.com/PC2005-cloud/dsh-pet',
+}
+// 面板关掉这么久之后释放它占的内存，再打开时重新加载
+const PANEL_UNLOAD_MS = 60 * 1000
 
 const gotLock = app.requestSingleInstanceLock()
 if (!gotLock) {
@@ -32,6 +48,9 @@ let autoDndManager = null
 let aiChatManager = null
 let ocrManager = null
 let fpsMonitorManager = null
+let reminderManager = null
+let hideShortcut = { registered: '', error: '' }
+let panelUnloadTimer = null
 let lastInteractedCharId = 'gemini'
 let panelWindow = null
 let tray = null
@@ -49,6 +68,7 @@ function getExtensionsSnapshot() {
     ocr: ocrManager ? ocrManager.getStatus() : null,
     fpsMonitor: fpsMonitorManager ? fpsMonitorManager.getStatus() : null,
     autoDnd: autoDndManager ? autoDndManager.getStatus() : null,
+    hideShortcutError: hideShortcut.error,
   }
 }
 
@@ -61,6 +81,7 @@ function stopAllExtensions() {
   if (ocrManager) ocrManager.stop()
   if (fpsMonitorManager) fpsMonitorManager.stop()
   if (autoDndManager) autoDndManager.stop()
+  if (reminderManager) reminderManager.stop()
   foregroundMonitor.stopAll()
 }
 
@@ -80,8 +101,25 @@ function applyLoginItem(autoStart) {
   }
 }
 
+// 全局快捷键：把三个人一起藏起来 / 叫出来
+function syncHideShortcut({ hideShortcutEnabled, hideShortcut: accelerator }) {
+  if (hideShortcut.registered) globalShortcut.unregister(hideShortcut.registered)
+  hideShortcut = { registered: '', error: '' }
+  if (hideShortcutEnabled) {
+    let ok = false
+    try {
+      ok = globalShortcut.register(accelerator, () => settingsStore.toggleHideAll())
+    } catch {
+      // 格式无效，按注册失败处理
+    }
+    hideShortcut = ok ? { registered: accelerator, error: '' } : { registered: '', error: '这个快捷键被别的程序占用了，换一个试试' }
+  }
+  broadcastExtensionsStatus()
+}
+
+// 面板没显示时不推送；重新显示时它会自己拉一份完整的最新状态
 function sendToPanel(channel, payload) {
-  if (panelWindow && !panelWindow.isDestroyed()) {
+  if (panelWindow && !panelWindow.isDestroyed() && panelWindow.isVisible()) {
     panelWindow.webContents.send(channel, payload)
   }
 }
@@ -95,11 +133,13 @@ function createPanelWindow() {
   }
 
   panelWindow = new BrowserWindow({
-    width: 860,
-    height: 600,
-    minWidth: 760,
-    minHeight: 520,
+    width: 920,
+    height: 740,
+    minWidth: 780,
+    minHeight: 540,
     title: '三人桌宠',
+    icon: path.join(PROJECT_ROOT, 'assets', 'app', 'icon.png'),
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#17151f' : '#f5f4f9',
     autoHideMenuBar: true,
     show: false,
     webPreferences: {
@@ -125,10 +165,20 @@ function createPanelWindow() {
     if (!isQuitting) {
       event.preventDefault()
       panelWindow.hide()
+      clearTimeout(panelUnloadTimer)
+      panelUnloadTimer = setTimeout(() => {
+        if (panelWindow && !panelWindow.isDestroyed() && !panelWindow.isVisible()) panelWindow.destroy()
+      }, PANEL_UNLOAD_MS)
     }
   })
 
+  panelWindow.on('show', () => {
+    clearTimeout(panelUnloadTimer)
+    sendToPanel('panel:refresh', null)
+  })
+
   panelWindow.on('closed', () => {
+    clearTimeout(panelUnloadTimer)
     panelWindow = null
   })
 
@@ -136,50 +186,58 @@ function createPanelWindow() {
 }
 
 function buildTrayMenu() {
-  const settings = settingsStore.get()
-  const autoDndActive = Boolean(autoDndManager && autoDndManager.isActive())
+  const { general, characters } = settingsStore.get()
   const template = [
+    { label: '打开面板', click: () => createPanelWindow() },
+    { type: 'separator' },
+    ...CHARACTER_IDS.map(id => ({
+      label: characters[id].name,
+      type: 'checkbox',
+      checked: characters[id].visible,
+      click: item => settingsStore.updateCharacter(id, { visible: item.checked }),
+    })),
     {
-      label: '打开面板',
-      click: () => createPanelWindow(),
+      label: settingsStore.isAnyVisible() ? '全部藏起来' : '叫她们出来',
+      accelerator: hideShortcut.registered || undefined,
+      registerAccelerator: false,
+      click: () => settingsStore.toggleHideAll(),
     },
     { type: 'separator' },
-    {
-      label: '全部显示',
-      click: () => settingsStore.setAllVisible(true),
-    },
-    {
-      label: '全部隐藏',
-      click: () => settingsStore.setAllVisible(false),
-    },
+    ...getFocusMenuItems(),
     {
       label: '勿扰模式',
       type: 'checkbox',
-      checked: Boolean(settings.general.dnd),
-      click: item => settingsStore.setDnd(Boolean(item.checked)),
+      checked: general.dnd,
+      click: item => settingsStore.setDnd(item.checked),
     },
   ]
-  if (autoDndActive) {
-    template.push({
-      label: '全屏中，已自动隐藏',
-      enabled: false,
-    })
-  }
-  template.push(
-    { type: 'separator' },
-    {
-      label: '退出',
-      click: () => requestQuitAll(),
-    }
-  )
+  if (autoDndManager?.isActive()) template.push({ label: '全屏中，已自动隐藏', enabled: false })
+  template.push({ type: 'separator' }, { label: '退出', click: () => requestQuitAll() })
   return Menu.buildFromTemplate(template)
 }
 
-function refreshTrayMenu() {
+// 「专注」菜单项，托盘菜单和角色右键菜单共用
+function getFocusMenuItems() {
+  if (!reminderManager) return []
+  const { phase, endsAt } = reminderManager.getStatus()
+  if (phase === 'idle') {
+    return [{ label: `专注 ${settingsStore.get().reminders.focusMin} 分钟`, click: () => reminderManager.startFocus() }]
+  }
+  const left = Math.max(1, Math.ceil((endsAt - Date.now()) / 60000))
+  return [{ label: `结束${phase === 'focus' ? '专注' : '休息'}（还剩 ${left} 分钟）`, click: () => reminderManager.stopFocus() }]
+}
+
+function refreshTrayTooltip() {
   if (!tray || tray.isDestroyed()) return
-  const autoDndActive = Boolean(autoDndManager && autoDndManager.isActive())
-  tray.setToolTip(autoDndActive ? '三人桌宠 · 全屏中，已自动隐藏' : '三人桌宠')
-  tray.setContextMenu(buildTrayMenu())
+  let note = ''
+  const focus = reminderManager?.getStatus()
+  if (autoDndManager?.isActive()) {
+    note = '全屏中，已自动隐藏'
+  } else if (focus && focus.phase !== 'idle') {
+    const end = new Date(focus.endsAt).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+    note = `${focus.phase === 'focus' ? '专注' : '休息'}到 ${end}`
+  }
+  tray.setToolTip(note ? `三人桌宠 · ${note}` : '三人桌宠')
 }
 
 function createTray() {
@@ -197,10 +255,9 @@ function createTray() {
 
   tray = new Tray(icon)
   tray.setToolTip('三人桌宠')
-  tray.setContextMenu(buildTrayMenu())
-  tray.on('click', () => {
-    createPanelWindow()
-  })
+  tray.on('click', () => createPanelWindow())
+  // 右键时现做菜单，勾选状态和剩余时间总是最新的
+  tray.on('right-click', () => tray.popUpContextMenu(buildTrayMenu()))
 }
 
 function handleQueryQuota(id) {
@@ -225,6 +282,7 @@ function requestQuitAll() {
     return
   }
   isQuitting = true
+  settingsStore.flushIfPending()
   stopAllExtensions()
   if (director) director.stop()
   sourcesManager.stop()
@@ -246,7 +304,6 @@ function requestQuitAll() {
 function wireSources() {
   sourcesManager.on('sources-changed', snapshot => {
     sendToPanel('sources:changed', snapshot)
-    broadcastExtensionsStatus()
   })
 
   sourcesManager.on('claudia-state', state => {
@@ -324,6 +381,7 @@ function registerIpc() {
       sources: sourcesManager.getSnapshot(),
       runtime: {
         autoDnd: Boolean(autoDndManager && autoDndManager.isActive()),
+        quiet: Boolean(reminderManager && reminderManager.isQuiet()),
       },
     }
   })
@@ -465,8 +523,25 @@ function registerIpc() {
       scenes: director ? director.getSceneCatalog() : [],
       sceneHistory: director ? director.getHistory() : [],
       extensions: getExtensionsSnapshot(),
+      reminders: reminderManager.getStatus(),
     }
   })
+
+  ipcMain.handle('panel:focus-start', () => reminderManager.startFocus())
+  ipcMain.handle('panel:focus-stop', () => reminderManager.stopFocus())
+
+  ipcMain.handle('panel:open-chat', (_event, id) => {
+    if (!stageManager.isValidCharacterId(id)) throw new Error('Invalid character id')
+    return aiChatManager.openInputWindow(id)
+  })
+
+  ipcMain.handle('panel:open-link', (_event, name) => {
+    if (!Object.hasOwn(LINKS, name)) return false
+    shell.openExternal(LINKS[name])
+    return true
+  })
+
+  ipcMain.handle('panel:check-update', () => checkForUpdate())
 
   ipcMain.handle('panel:update-settings', (_event, patch) => {
     if (!patch || typeof patch !== 'object') return settingsStore.get()
@@ -572,25 +647,51 @@ function registerIpc() {
   })
 
   ipcMain.handle('panel:get-app-metrics', () => {
-    const metrics = app.getAppMetrics()
-    let totalWorkingSetKB = 0
-    const processes = metrics.map(m => {
-      const wsKB = Number(m.memory?.workingSetSize) || 0
-      totalWorkingSetKB += wsKB
-      return {
-        pid: m.pid,
-        type: m.type || 'Unknown',
-        name: m.name || m.serviceName || '',
-        memoryMB: Math.round((wsKB / 1024) * 10) / 10,
-        cpuPercent: Math.round((Number(m.cpu?.percentCPUUsage) || 0) * 10) / 10,
-      }
-    })
+    // 把进程对应到用户认得的东西：哪一位角色、控制面板、画面合成、主程序
+    const labelByPid = new Map()
+    const { characters } = settingsStore.get()
+    for (const id of CHARACTER_IDS) {
+      const win = stageManager.getPetWindow(id)
+      if (win) labelByPid.set(win.webContents.getOSProcessId(), characters[id].name)
+    }
+    if (panelWindow && !panelWindow.isDestroyed()) labelByPid.set(panelWindow.webContents.getOSProcessId(), '控制面板')
+
+    const items = new Map()
+    for (const m of app.getAppMetrics()) {
+      const label = labelByPid.get(m.pid) || { Browser: '主程序', GPU: '画面合成' }[m.type] || '其他'
+      const item = items.get(label) || { label, memoryMB: 0, cpuPercent: 0 }
+      // 用独占内存：各进程共用的部分不重复计算，和任务管理器里看到的更接近
+      item.memoryMB += (m.memory.privateBytes ?? m.memory.workingSetSize) / 1024
+      item.cpuPercent += m.cpu.percentCPUUsage
+      items.set(label, item)
+    }
+    const list = [...items.values()].sort((a, b) => b.memoryMB - a.memoryMB)
     return {
-      totalMemoryMB: Math.round((totalWorkingSetKB / 1024) * 10) / 10,
-      processCount: processes.length,
-      processes,
+      totalMemoryMB: list.reduce((sum, i) => sum + i.memoryMB, 0),
+      cpuPercent: list.reduce((sum, i) => sum + i.cpuPercent, 0),
+      items: list,
     }
   })
+}
+
+// 只在用户点「检查更新」时联网，向 GitHub 问一下最新的发布版本号
+async function checkForUpdate() {
+  const current = app.getVersion()
+  try {
+    const res = await net.fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
+      headers: { Accept: 'application/vnd.github+json' },
+      signal: AbortSignal.timeout(10000),
+    })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const latest = String((await res.json()).tag_name || '').replace(/^v/, '')
+    const parts = v => v.split('.').map(n => parseInt(n, 10) || 0)
+    const [a, b] = [parts(latest), parts(current)]
+    const i = [0, 1, 2].find(k => (a[k] || 0) !== (b[k] || 0))
+    return { ok: true, current, latest, newer: i !== undefined && (a[i] || 0) > (b[i] || 0) }
+  } catch (err) {
+    console.warn('[pet3:main] 检查更新失败:', err.message)
+    return { ok: false, current }
+  }
 }
 
 app.on('second-instance', () => {
@@ -600,6 +701,7 @@ app.on('second-instance', () => {
 if (gotLock) {
   app.whenReady().then(() => {
     const initialSettings = settingsStore.load()
+    nativeTheme.themeSource = initialSettings.general.theme
 
     stageManager = new StageManager(settingsStore, {
       onOpenPanel: () => createPanelWindow(),
@@ -608,6 +710,7 @@ if (gotLock) {
       onOpenChat: id => aiChatManager?.openInputWindow(id),
       onClearChat: id => aiChatManager?.clearHistory(id),
       onStartOcr: id => ocrManager?.startCapture(id),
+      getFocusMenuItems,
       onPetStatusChanged: (id, status) => {
         sendToPanel('pet:status-changed', { id, status })
       },
@@ -637,13 +740,21 @@ if (gotLock) {
       getRecentCharId: () => lastInteractedCharId,
     })
     fpsMonitorManager = new FpsMonitorManager(settingsStore, foregroundMonitor)
+    reminderManager = new ReminderManager(settingsStore, stageManager, director, {
+      isDnd: () => settingsStore.get().general.dnd || autoDndManager.isActive(),
+      notify: (title, content) => tray?.displayBalloon({ title, content, iconType: 'info' }),
+    })
+    reminderManager.on('status-changed', () => {
+      sendToPanel('reminders:changed', reminderManager.getStatus())
+      refreshTrayTooltip()
+    })
 
     director.setChatBusyChecker(id => Boolean(aiChatManager && aiChatManager.isBusy(id)))
 
     autoDndManager.on('active-changed', active => {
       stageManager.setAutoDnd(active)
       director.setAutoDnd(active)
-      refreshTrayMenu()
+      refreshTrayTooltip()
       broadcastExtensionsStatus()
     })
     autoDndManager.on('status-changed', () => broadcastExtensionsStatus())
@@ -659,11 +770,26 @@ if (gotLock) {
       ocrManager.onSettingsChanged(next, prev)
       fpsMonitorManager.onSettingsChanged(next, prev)
       autoDndManager.onSettingsChanged(next, prev)
-      refreshTrayMenu()
-      if (prev.general.autoStart !== next.general.autoStart) {
-        applyLoginItem(next.general.autoStart)
+      reminderManager.onSettingsChanged(next, prev)
+      const [now, before] = [next.general, prev.general]
+      if (before.autoStart !== now.autoStart) applyLoginItem(now.autoStart)
+      if (before.theme !== now.theme) nativeTheme.themeSource = now.theme
+      if (before.hideShortcutEnabled !== now.hideShortcutEnabled || before.hideShortcut !== now.hideShortcut) {
+        syncHideShortcut(now)
       }
     })
+    settingsStore.onPositionSaved((id, x, y) => sendToPanel('pet:position-changed', { id, x, y }))
+
+    // 插拔显示器、改分辨率或缩放：等系统摆好窗口后，把掉到屏幕外的角色接回来
+    let displayTimer = null
+    const onDisplayChange = () => {
+      clearTimeout(displayTimer)
+      displayTimer = setTimeout(() => {
+        director.cancelActiveScene({ reason: 'display-changed' })
+        stageManager.keepPetsOnScreen()
+      }, 800)
+    }
+    for (const event of ['display-added', 'display-removed', 'display-metrics-changed']) screen.on(event, onDisplayChange)
 
     registerIpc()
     wireSources()
@@ -677,6 +803,8 @@ if (gotLock) {
     ocrManager.startIfEnabled()
     fpsMonitorManager.startIfEnabled()
     autoDndManager.startIfEnabled()
+    reminderManager.start()
+    if (initialSettings.general.hideShortcutEnabled) syncHideShortcut(initialSettings.general)
 
     // 同步当前开机自启设置
     if (initialSettings.general.autoStart) {
@@ -686,6 +814,7 @@ if (gotLock) {
 }
 
 app.on('before-quit', () => {
+  settingsStore.flushIfPending()
   stopAllExtensions()
 })
 

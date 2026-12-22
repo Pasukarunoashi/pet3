@@ -12,7 +12,7 @@ pet3（三人桌宠）是**非官方同人项目，免费、非商用**。
 | 吉米乃 | 动作与音效：hunmer，[hunmer/aboutme-pets](https://github.com/hunmer/aboutme-pets)（`pets/gemini`）；立绘：[lokicorvus/crosspet](https://github.com/lokicorvus/crosspet) | 见 `assets/gemini/LICENSE.md` |
 | 小肥鱼 | 动画：[PC2005-cloud/dsh-pet](https://github.com/PC2005-cloud/dsh-pet)；形象「大肥鱼」：原型「溟月」出自 B 站 [@上善无形](https://space.bilibili.com/4456176)，女仆鲸鱼娘设计出自 B 站 [@ZipZipPipe](https://space.bilibili.com/4168597) | [形象授权声明](https://www.bilibili.com/opus/1247156596114456581)：不可以任何形式商业化 |
 
-本项目的改动：转换为透明 WebM、裁剪显示范围、分段循环播放、镜像与缩放；画面内容不变。`assets/app/` 的图标沿用同一许可。
+本项目的改动：转换为透明 WebM、裁剪显示范围、分段循环播放、镜像与缩放；画面内容不变。`assets/app/` 的图标和面板头像（`portrait-*.webp`，截自各角色的待机动画）沿用同一许可。
 
 ## 代码：MIT
 

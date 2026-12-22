@@ -241,6 +241,13 @@
       if (payload && payload.autoDnd !== undefined) {
         controller?.setAutoDnd(Boolean(payload.autoDnd))
       }
+      if (payload && payload.quiet !== undefined) {
+        controller?.setQuiet(Boolean(payload.quiet))
+      }
+    })
+
+    window.petApi.onReminder(payload => {
+      controller?.handleReminder(payload)
     })
 
     window.petApi.onChatState(payload => {
@@ -331,6 +338,7 @@
       player,
       settings,
       autoDnd: initialAutoDnd,
+      quiet: Boolean(initData.runtime?.quiet),
       impactEl: $('impact'),
       say,
       onStatus: status => window.petApi.reportStatus(status),

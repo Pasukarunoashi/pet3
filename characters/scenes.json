@@ -6,7 +6,7 @@
       "name": "派活小剧场",
       "settingKey": "delegateTheater",
       "trigger": "event",
-      "description": "检测到 agy 启动时，Claudia 派活给吉米乃、吉米乃干活并交差领夸奖，小肥鱼可见时偶尔插话吃瓜。",
+      "description": "Claude 把活派给 Gemini 时，Claudia 交代任务，吉米乃干完回来领夸奖",
       "workBanter": {
         "who": "gemini",
         "line": "@dlg:delegate_work_banter",
@@ -109,7 +109,7 @@
       "trigger": "periodic",
       "baseMinMin": 4,
       "baseMaxMin": 8,
-      "description": "空闲角色沿水平方向走到另一位空闲角色身边停下，面对面触发打招呼、吃东西、才艺、抢零食、下棋或深度思考比赛。",
+      "description": "空闲时走到同伴身边，打招呼、分零食、比才艺或下盘棋",
       "variants": [
         {
           "id": "greet",
@@ -187,7 +187,7 @@
       "settingKey": "pokeTease",
       "trigger": "event",
       "chance": 0.6,
-      "description": "某位角色被连点到傲娇生气时，旁边另一位空闲角色有 60% 概率反应并吐槽或安慰。",
+      "description": "有人被连着戳到生气时，旁边的会吐槽或安慰她",
       "steps": [
         {
           "who": "$reactor",
@@ -220,7 +220,7 @@
       "settingKey": "festivalTogether",
       "trigger": "festival",
       "maxPerDay": 2,
-      "description": "节日当天启动后 10 秒与当日首次空闲时，所有可见角色同步表演节日动作并送上各自祝福（每日最多 2 次）。",
+      "description": "节日当天一起表演节日动作、送祝福，每天最多两次",
       "steps": [
         {
           "who": "$allVisible",
@@ -234,11 +234,11 @@
     },
     {
       "id": "quota_link",
-      "name": "额度/余额联动",
+      "name": "额度告急",
       "settingKey": "quotaLink",
       "trigger": "event",
       "cooldownHours": 3,
-      "description": "Claude 额度 <20%、Gemini <20% 或 DeepSeek 余额 <3 元时触发抱怨与同伴安慰（每种状况每 3 小时最多 1 次）。",
+      "description": "额度或余额快用完时有人发愁，同伴来安慰",
       "steps": [
         {
           "who": "$target",
@@ -259,13 +259,13 @@
     },
     {
       "id": "sleep_contagion",
-      "name": "睡觉传染",
+      "name": "哈欠会传染",
       "settingKey": "sleepContagion",
       "trigger": "event",
       "chance": 0.5,
       "delayMinSec": 60,
       "delayMaxSec": 180,
-      "description": "有角色打盹睡着后，其他空闲角色有 50% 概率在 1~3 分钟内跟着打哈欠并喊困。",
+      "description": "有人睡着后，旁边的也跟着打哈欠",
       "steps": [
         {
           "who": "$reactor",

@@ -34,6 +34,15 @@ contextBridge.exposeInMainWorld('panelApi', {
   recheckExtensions: () => ipcRenderer.invoke('panel:extensions-recheck'),
   copyText: text => ipcRenderer.invoke('panel:copy-text', text),
 
+  startFocus: () => ipcRenderer.invoke('panel:focus-start'),
+  stopFocus: () => ipcRenderer.invoke('panel:focus-stop'),
+  openChat: id => ipcRenderer.invoke('panel:open-chat', id),
+  openLink: name => ipcRenderer.invoke('panel:open-link', name),
+  checkUpdate: () => ipcRenderer.invoke('panel:check-update'),
+
+  onRefresh: cb => subscribe('panel:refresh', cb),
+  onRemindersChanged: cb => subscribe('reminders:changed', cb),
+  onPositionChanged: cb => subscribe('pet:position-changed', cb),
   onSettingsChanged: cb => subscribe('settings:changed', cb),
   onSourcesChanged: cb => subscribe('sources:changed', cb),
   onPetStatusChanged: cb => subscribe('pet:status-changed', cb),

@@ -208,6 +208,7 @@
       }
       this.dnd = Boolean(this.settings?.general?.dnd)
       this.autoDnd = Boolean(options.autoDnd)
+      this.quiet = Boolean(options.quiet)
       this.interactionFreq = Number(this.settings?.interactions?.frequency) || 1.0
       this.disabledClips = new Set(this.charSettings.disabledIdleClips || [])
 
@@ -274,9 +275,16 @@
       clearInterval(this.sleepCheckInterval)
     }
 
+    // 专注计时期间安静陪着：不做随机小动作，也不主动搭话
+    setQuiet(enabled) {
+      this.quiet = Boolean(enabled)
+    }
+
     applySettings(nextSettings) {
       if (!nextSettings) return
       const wasDnd = this.isDnd()
+      const prevChatSec = this.charSettings.chatIntervalSec
+      const prevFreq = this.interactionFreq
       this.settings = nextSettings
       this.charSettings = nextSettings.characters?.[this.id] || this.charSettings
       this.dnd = Boolean(nextSettings.general?.dnd)
@@ -292,9 +300,8 @@
       if (nowDnd || this.sceneHeld) {
         clearTimeout(this.idleTimer)
         this.idleTimer = null
-      } else if (wasDnd && !nowDnd) {
-        this._scheduleIdle()
-      } else {
+      } else if (wasDnd || prevChatSec !== this.charSettings.chatIntervalSec || prevFreq !== this.interactionFreq) {
+        // 只有节奏真的变了才重新计时；别的设置变更不该把已经等了一半的时间清零
         this._scheduleIdle()
       }
     }
@@ -845,6 +852,20 @@
       }
     }
 
+    // ---- 喝水 / 休息 / 专注提醒 ----
+    handleReminder(payload) {
+      if (!payload || typeof payload.text !== 'string' || this.isQuitting) return
+      const bubbleMs = Number(payload.durationMs) || 9000
+      this.markActive()
+      // 正在干活、聊天或被拎着时只说话，不打断动作
+      if (this.isDragging || this.externalWorkPose || this.chatBusy || this.sceneHeld) {
+        this.say(payload.text, bubbleMs)
+        return
+      }
+      const pose = (payload.poses || []).find(p => this.getPoseSpec(p)) || 'idle'
+      this.transitionTo(pose, { line: payload.text, bubbleMs, statusLabel: '提醒你一下' })
+    }
+
     // ---- 额度查询反馈 ----
     handleQuotaLoading() {
       if (this.isQuitting || this.isDragging) return
@@ -955,7 +976,7 @@
     }
 
     tryTimeGreeting(isStartup = false) {
-      if (this.isDnd() || this.isDragging || this.isQuitting || this.externalWorkPose || this.sceneHeld || this.chatBusy) return false
+      if (this.isDnd() || this.quiet || this.isDragging || this.isQuitting || this.externalWorkPose || this.sceneHeld || this.chatBusy) return false
       const now = new Date()
       const greeted = this._loadGreeted()
 
@@ -1051,6 +1072,8 @@
         this._enterSleep()
         return
       }
+
+      if (this.quiet) return
 
       const now = new Date()
 
