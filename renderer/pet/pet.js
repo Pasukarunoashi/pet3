@@ -355,7 +355,7 @@
     if (charId === 'claudia' && src?.claudia?.active && src.claudia.state?.pose) {
       controller.handleExternalState({ source: 'claude-code', ...src.claudia.state })
     } else if (charId === 'gemini' && src?.gemini?.running) {
-      controller.handleExternalState({ source: 'agy-process', running: true })
+      controller.handleExternalState({ source: 'gemini-work', running: true })
     } else if (charId === 'fish' && src?.fish?.dsh?.active && src.fish.dsh.pose) {
       controller.handleExternalState({ source: 'dsh', pose: src.fish.dsh.pose, event: src.fish.dsh.lastEvent })
     }

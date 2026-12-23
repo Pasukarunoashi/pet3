@@ -338,12 +338,12 @@ function wireSources() {
     }
   })
 
-  sourcesManager.on('gemini-process', payload => {
-    const running = Boolean(payload?.running)
-    stageManager.sendToPet('gemini', 'pet:external-state', {
-      source: 'agy-process',
-      running,
-    })
+  sourcesManager.on('gemini-work', ({ running }) => {
+    stageManager.sendToPet('gemini', 'pet:external-state', { source: 'gemini-work', running })
+  })
+
+  // 只有 agy 命令行算「Claude 派活给 Gemini」，才演派活小剧场
+  sourcesManager.on('gemini-process', ({ running }) => {
     director?.handleGeminiProcess(running)
   })
 

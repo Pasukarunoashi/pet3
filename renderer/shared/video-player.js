@@ -70,6 +70,7 @@
       this.soundEnabled = Boolean(options.soundEnabled)
       this.volume = Number.isFinite(options.volume) ? Math.max(0, Math.min(1, options.volume)) : 0.65
       this.audioEl = null
+      this._audioPlayedAt = new Map()
 
       this.activeVideo = null
       this.activeClip = null
@@ -228,18 +229,27 @@
       }
     }
 
-    _playAudioFor(clip, loop) {
+    // offsetSec：画面从第几秒开始，声音也从那里开始
+    // onceGapMs：给了就只响一遍（不跟着画面循环），并且这么久之内同一段不重复
+    _playAudioFor(clip, loop, offsetSec = 0, onceGapMs = null) {
       this.stopAudio()
       if (!this.soundEnabled || !clip) return
       const url = this.buildAudioUrl(clip)
       if (!url) return
+      const once = onceGapMs !== null
+      if (once) {
+        const now = Date.now()
+        if (now - (this._audioPlayedAt.get(clip) || 0) < onceGapMs) return
+        this._audioPlayedAt.set(clip, now)
+      }
 
       if (!this.audioEl) {
         this.audioEl = new Audio()
       }
       this.audioEl.volume = this.volume
-      this.audioEl.loop = Boolean(loop)
+      this.audioEl.loop = Boolean(loop) && !once
       this.audioEl.src = url
+      if (offsetSec > 0.05) this.audioEl.currentTime = offsetSec
       try {
         const p = this.audioEl.play()
         if (p && typeof p.catch === 'function') p.catch(() => {})
@@ -386,6 +396,8 @@
         onReady: typeof options.onReady === 'function' ? options.onReady : null,
         onFallback: typeof options.onFallback === 'function' ? options.onFallback : null,
         isFallback: Boolean(options.isFallback),
+        onceGapMs: Number.isFinite(options.audioOnceGapMs) ? options.audioOnceGapMs : null,
+        muted: Boolean(options.muted),
       }
 
       const token = ++this.playToken
@@ -409,7 +421,8 @@
         }
         v.play().catch(() => {})
         this._applyMirrorTransform()
-        this._playAudioFor(clip, loop || Boolean(cycle))
+        const audioFrom = options.keepCurrentTime ? v.currentTime : frameToTime(from, fps)
+        if (!spec.muted) this._playAudioFor(clip, loop || Boolean(cycle), audioFrom, spec.onceGapMs)
         this._scheduleFrameWatch()
         if (spec.onReady) spec.onReady(clip)
         return
@@ -464,7 +477,7 @@
           }, TRANSITION_MS)
         }
 
-        this._playAudioFor(clip, loop || Boolean(cycle))
+        if (!spec.muted) this._playAudioFor(clip, loop || Boolean(cycle), frameToTime(from, fps), spec.onceGapMs)
         this._scheduleFrameWatch()
         if (spec.onReady) spec.onReady(clip)
       }
@@ -564,6 +577,7 @@
         rate,
         reuseActive: true,
         keepCurrentTime: keepCurrent,
+        muted: (this.currentSpec?.onceGapMs ?? null) !== null, // 只响一遍的动作，收尾时不再出声
         onComplete: onDone,
         onFallback: onDone,
       })

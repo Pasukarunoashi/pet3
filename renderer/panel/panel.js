@@ -578,12 +578,12 @@
     }
     if (id === 'gemini') {
       return {
-        title: 'agy（Gemini 命令行）',
+        title: 'Antigravity 和 agy',
         active: source.running,
-        connected: source.exeExists,
-        idle: '已找到 agy，现在没在干活',
-        missing: '没有找到 agy，装好之后会自动连上',
-        facts: [['程序位置', source.exePath], ['上次查额度', at(source.usage?.checkedAt)], ['查询结果', source.usage?.summary || '还没有']],
+        connected: source.exeExists || source.antigravity?.installed,
+        idle: '已连上，Antigravity 和 agy 现在都没在干活',
+        missing: '没有找到 Antigravity 或 agy，装好之后会自动连上',
+        facts: [['Antigravity', !source.antigravity?.installed ? '没有找到' : source.antigravity.working ? '正在干活' : '空闲或没打开'], ['agy 位置', source.exeExists ? source.exePath : '没有找到'], ['上次查额度', at(source.usage?.checkedAt)], ['查询结果', source.usage?.summary || '还没有']],
       }
     }
     const { dsh = {}, balance = {} } = source

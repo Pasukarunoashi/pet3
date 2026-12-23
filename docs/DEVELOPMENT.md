@@ -11,7 +11,8 @@ pet3/
     main.js                    # 单实例锁、托盘、控制面板窗口、IPC 注册与安全校验
     settings.js                # userData/settings.json 读写（v3 迁移与默认值、密文隔离）
     stage.js                   # 角色配置解析、素材目录扫描、三角色透明窗口与拖拽管理
-    sources.js                 # 外部状态源统一协调（Claude Code、agy CLI 与小肥鱼）
+    sources.js                 # 外部状态源统一协调（Claude Code、agy / Antigravity 与小肥鱼）
+    antigravity-source.js      # 判断 Antigravity 桌面版是否在干活
     fish-source.js             # 小肥鱼外部源：DeepSeek Harness JSONL 增量读取 + 余额 API
     usage-parser.js            # agy.exe usage 输出解析器（复用自 gemini-pet）
     festivals.js               # 公历/农历节日区间判断（供主进程导演「节日同框」复用）
@@ -48,6 +49,7 @@ pet3/
     fps-overlay/               # 点击穿透的屏幕角落 FPS 角标浮窗
   tools/
     ocr.ps1                    # Windows.Media.Ocr 本地离线识别脚本
+    make-sounds.js             # 由吉米乃的音效生成 Claudia、小肥鱼的音效（需要带 rubberband 的 ffmpeg；改完时间轴重跑即可）
   vendor/
     presentmon/                # Intel PresentMon-2.6.0-x64.exe 及 MIT 许可
   assets/                      # 素材目录（透明 VP9 WebM、音频、步幅曲线、托盘图标）
@@ -123,6 +125,7 @@ pet3/
 
 - **Claudia ← Claude Code**：每 0.5 秒检查 `%USERPROFILE%\.claudia\state\claude-state.json`，文件变了才重新读取（超过 2 分钟未更新视为空闲），并读取 `claude-quota.json` 展示 5 小时 / 本周额度条。
 - **吉米乃 ← agy**：通过 `execFile` 调用 `agy.exe usage`（自动查找：环境变量 `PET3_AGY_EXE` → `%LOCALAPPDATA%\agy\bin` → `PATH`）（最多每 5 分钟自动查询一次 + 支持手动查）并每 5 秒用 `main/win-process.js`（koffi 直接查询系统，失败才退回 `tasklist.exe`）检测 `agy.exe` 进程状态（查额度触发的短暂进程会被 `ignoreProcUntil` 过滤，不误判为派活）。
+- **吉米乃 ← Antigravity 桌面版**：每 2.5 秒看一次 `%USERPROFILE%\.gemini\antigravity\conversations\*.db-wal`，10 分钟内写过且 `Antigravity.exe` 在运行时，才只读打开对应数据库，取 `steps` 表最后一步的 `step_type` 和 `status`：模型回复（15）已完成 / 出错或被取消就是空闲，其余算在干活（工具跑完等模型接话最多算 2 分钟，没做完的步骤最多算 10 分钟）。和 `agy` 合并成 `gemini-work` 事件驱动吉米乃；派活小剧场只认 `agy`（`gemini-process` 事件）。
 - **小肥鱼 ← DeepSeek**：
   - **DSH 工作状态**：每 0.5 秒增量读取 `%APPDATA%\dsh-pet-bridge\dsh-*.jsonl`（兼容旧版 `dsh.jsonl`），启动时定位到文件末尾不回放历史，文件轮转截断时自动从头读取；超过 2 分钟无新事件回退空闲。
   - **DeepSeek 余额**：在控制面板「连接」页填写 DeepSeek API Key，主进程调用 Electron `safeStorage.encryptString` 加密后以 base64 写入设置（`safeStorage` 不可用时拒绝保存），**密文与明文均绝不回传给渲染进程或写入日志**。使用 `net.fetch` 请求 `GET https://api.deepseek.com/user/balance`（15 秒超时），默认每 30 分钟查询一次（面板可调 10~240 分钟），并支持自定义余额档位阈值与右键「查余额」。未设置 Key 时只读兜底 `%APPDATA%\dsh-pet-standalone-webm-chat\balance_cache.json` 并标注旧版缓存时间。

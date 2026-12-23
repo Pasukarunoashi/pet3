@@ -9,6 +9,7 @@ const { parseAgyUsage } = require('./usage-parser')
 const { FishSource } = require('./fish-source')
 const { AGY_EXE, displayPath } = require('./cli-paths')
 const { findPidsByName, getCommandLine } = require('./win-process')
+const { isAntigravityWorking, ANTIGRAVITY_DIR } = require('./antigravity-source')
 
 const CLAUDE_STATE_PATH = path.join(os.homedir(), '.claudia', 'state', 'claude-state.json')
 const CLAUDE_QUOTA_PATH = path.join(os.homedir(), '.claudia', 'state', 'claude-quota.json')
@@ -18,6 +19,7 @@ const CLAUDE_POLL_MS = 500
 const CLAUDE_QUOTA_POLL_MS = 2500
 const CLAUDE_STALE_SEC = 120
 const AGY_PROC_POLL_MS = 5000
+const ANTIGRAVITY_POLL_MS = 2500
 const AGY_USAGE_INTERVAL_MS = 5 * 60 * 1000
 // agy 的查询和维护类子命令：跑这些不算「派活给 Gemini」
 const AGY_TOOL_SUBCOMMANDS = new Set(['usage', 'models', 'update', 'install', 'changelog', 'mcp', 'plugin', 'plugins',
@@ -52,6 +54,9 @@ class SourcesManager extends EventEmitter {
     // 上次读到的状态文件内容；文件没变时不重复读盘
     this.claudeFileCache = { key: '', data: null }
     this.claudeQuotaKey = ''
+
+    // Antigravity 桌面版（和 agy 命令行分开算：它在干活不等于 Claude 派了活）
+    this.antigravity = { installed: false, working: false }
 
     this.agy = {
       exePath: AGY_EXE,
@@ -95,9 +100,13 @@ class SourcesManager extends EventEmitter {
 
   isCharacterBusyExternal(id) {
     if (id === 'claudia') return Boolean(this.claude.active)
-    if (id === 'gemini') return Boolean(this.agy.running)
+    if (id === 'gemini') return this.isGeminiWorking()
     if (id === 'fish') return Boolean(this.fishSource.dsh.active)
     return false
+  }
+
+  isGeminiWorking() {
+    return this.agy.running || this.antigravity.working
   }
 
   saveFishApiKey(plainKey) {
@@ -120,10 +129,12 @@ class SourcesManager extends EventEmitter {
     this._pollClaudeState()
     this._pollClaudeQuota()
     this._pollAgyProcess()
+    this._pollAntigravity()
 
     this.timers.push(setInterval(() => this._pollClaudeState(), CLAUDE_POLL_MS))
     this.timers.push(setInterval(() => this._pollClaudeQuota(), CLAUDE_QUOTA_POLL_MS))
     this.timers.push(setInterval(() => this._pollAgyProcess(), AGY_PROC_POLL_MS))
+    this.timers.push(setInterval(() => this._pollAntigravity(), ANTIGRAVITY_POLL_MS))
 
     // 启动后稍等 4 秒自动查一次 agy 额度，之后最多每 5 分钟自动查一次
     const startupTimer = setTimeout(() => {
@@ -170,7 +181,8 @@ class SourcesManager extends EventEmitter {
       gemini: {
         exePath: displayPath(this.agy.exePath),
         exeExists: this.agy.exeExists,
-        running: this.agy.running,
+        running: this.isGeminiWorking(),
+        antigravity: { ...this.antigravity },
         usageBusy: this.agy.usageBusy,
         lastUsageCheckMs: this.agy.lastUsageCheckMs || null,
         usage: this.agy.usage,
@@ -388,7 +400,9 @@ class SourcesManager extends EventEmitter {
     const decide = () => {
       const running = pids.some(pid => this.agyPidKind.get(pid) === 'task')
       if (running === this.agy.running) return
+      const wasWorking = this.isGeminiWorking()
       this.agy.running = running
+      this._emitGeminiWork(wasWorking)
       this.emit('gemini-process', { running })
       this._emitSourcesChanged()
     }
@@ -398,6 +412,22 @@ class SourcesManager extends EventEmitter {
     Promise.all(unknown.map(async pid => this.agyPidKind.set(pid, await this._classifyAgyPid(pid)))).then(() => {
       if (this.started) decide()
     })
+  }
+
+  _pollAntigravity() {
+    const installed = fs.existsSync(ANTIGRAVITY_DIR)
+    const working = installed && isAntigravityWorking()
+    if (installed === this.antigravity.installed && working === this.antigravity.working) return
+    const wasWorking = this.isGeminiWorking()
+    this.antigravity = { installed, working }
+    this._emitGeminiWork(wasWorking)
+    this._emitSourcesChanged()
+  }
+
+  // agy 和 Antigravity 任何一边在忙都算她在干活；两边都停了才收工
+  _emitGeminiWork(wasWorking) {
+    const running = this.isGeminiWorking()
+    if (running !== wasWorking) this.emit('gemini-work', { running })
   }
 
   // 读进程命令行判断 agy 在干什么：'task'（派任务/交互）或 'tool'（查询、维护等子命令）

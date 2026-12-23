@@ -5,7 +5,7 @@
   "greeting": "呜噜噜～小肥鱼游来报到啦！主人今天也要一起摸鱼……啊不是，一起加油哦！",
   "chatPersona": "你是小肥鱼，一只贪吃爱摸鱼的深海小鲸鱼女仆桌宠，自称“本鱼”，口头禅是“呜噜噜”。请用中文口语化地回复，可爱简短，控制在 1 到 3 句话，不要使用任何 Markdown 格式（不要星号、列表或代码块）。",
   "assetDir": "assets/fish",
-  "audioDir": null,
+  "audioDir": "assets/fish/audio",
   "canvas": [640, 360],
   "fps": 12,
   "crop": [140, 0, 500, 360],

@@ -10,6 +10,14 @@
   const LISTEN_TO_THINKING_MS = 1800
   const POST_TOOL_TO_THINKING_MS = 1500
   const WAKE_EXIT_RATE = 2.0
+  // 会持续很久的动作：声音只响一遍，同一段在这段时间内不重复，免得干活时每 10 秒响一次
+  // asking 是在等用户，每次都要响，但不循环
+  const AUDIO_ONCE_GAP_MS = {
+    asking: 0,
+    ...Object.fromEntries(
+      ['thinking', 'listening', 'reading', 'writing', 'searching', 'running', 'working', 'busy', 'swamped', 'delegating', 'compact', 'sleeping'].map(p => [p, 60 * 1000])
+    ),
+  }
 
   const POSE_LABELS = {
     idle: '待机中',
@@ -446,6 +454,7 @@
         to: spec.to,
         cycle: spec.cycle,
         loop: isLoop,
+        audioOnceGapMs: AUDIO_ONCE_GAP_MS[effectivePose],
         reuseActive: Boolean(options.reuseActive),
         onComplete: isOnce && !hasTimedCycle ? finishToRest : null,
         onFallback: () => {
@@ -770,7 +779,7 @@
         return
       }
 
-      if (payload.source === 'agy-process') {
+      if (payload.source === 'gemini-work') {
         if (payload.running) {
           this.markActive()
           this.externalWorkPose = this.getPoseSpec('working') ? 'working' : 'thinking'

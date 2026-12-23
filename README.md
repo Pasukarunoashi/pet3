@@ -12,6 +12,7 @@
 | Claudia 的立绘和设定 | [lokicorvus/crosspet](https://github.com/lokicorvus/crosspet) | CC BY-NC-SA 4.0 |
 | Claudia 的动作 | hunmer，[hunmer/aboutme-pets](https://github.com/hunmer/aboutme-pets)（`pets/claude`）；视频转换和部分新增动作来自 [kirito1207/claudia-pet](https://github.com/kirito1207/claudia-pet) | CC BY-NC-SA 4.0 |
 | 吉米乃的动作和音效 | hunmer，[hunmer/aboutme-pets](https://github.com/hunmer/aboutme-pets)（`pets/gemini`）；立绘来自 [lokicorvus/crosspet](https://github.com/lokicorvus/crosspet) | CC BY-NC-SA 4.0 |
+| Claudia 和小肥鱼的音效 | 由上面吉米乃的音效（hunmer）变调、剪辑、重新编排而成，部分动作音效由程序合成 | CC BY-NC-SA 4.0 |
 | 小肥鱼的动画 | [PC2005-cloud/dsh-pet](https://github.com/PC2005-cloud/dsh-pet) | CC BY-NC-SA 4.0 |
 | 小肥鱼的形象「大肥鱼」 | 原型「溟月」：B 站 [@上善无形](https://space.bilibili.com/4456176)；女仆鲸鱼娘设计：B 站 [@ZipZipPipe](https://space.bilibili.com/4168597) | CC BY-NC-SA 4.0，[不可以任何形式商业化](https://www.bilibili.com/opus/1247156596114456581) |
 | Claude Code 联动插件 | 改自 CrossPet 和 claudia-pet | MIT |
@@ -26,6 +27,7 @@
 
 **桌面陪伴**
 - 三个角色共 360 多段透明动画，可以分别显示、隐藏和调整
+- 三个人各有自己的声音：Claudia 温和低沉，吉米乃清甜，小肥鱼稚嫩活泼（默认静音，可分别打开和调音量）
 - 点一下会回应，连点会生气，可以拖着走，久了没人理会打盹
 - 空闲时自己在屏幕上溜达，步子和移动速度对得上；频率和速度可调
 - 按时段问候，节日有专属动作
@@ -42,7 +44,7 @@
 
 **跟着 AI 工具干活**（可选，见下方「联动」）
 - Claudia 跟随 Claude Code：读文件、写代码、跑命令时换上对应动作，并显示额度
-- 吉米乃跟随 Antigravity CLI（`agy`），并显示额度
+- 吉米乃跟随 Antigravity 桌面版和命令行（`agy`），并显示额度
 - 小肥鱼跟随 DeepSeek Harness，并能查 DeepSeek 余额
 
 **扩展功能**（默认全部关闭）
@@ -72,7 +74,7 @@
   ```
 
   插件只在本机 `%USERPROFILE%\.claudia\state` 写当前动作、工具名、会话编号和额度百分比，不写对话内容。卸载桌宠前请先删掉这一项。
-- **吉米乃跟随 agy**：装好并登录 Antigravity CLI（`agy`）即可，会自动查找。
+- **吉米乃跟随 Antigravity**：不用设置。桌面版里的 AI 干活时她会跟着忙，只是开着窗口不算；命令行 `agy` 会自动查找，额度也由它查询。判断桌面版状态时只读对话最后一步的类型和状态，不读对话内容。
 - **小肥鱼跟随 DeepSeek Harness**：读取 `%APPDATA%\dsh-pet-bridge` 里的事件文件，由 [dsh-pet](https://github.com/PC2005-cloud/dsh-pet) 的桥接插件写入；插件副本在 `integrations/dsh-pet-bridge`，接入方法请参考 dsh-pet 的说明。
 - **小肥鱼查余额和聊天**：在控制面板「连接」页填自己的 DeepSeek API Key，加密后只保存在本机。
 

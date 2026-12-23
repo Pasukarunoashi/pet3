@@ -14,6 +14,8 @@ pet3（三人桌宠）是**非官方同人项目，免费、非商用**。
 
 本项目的改动：转换为透明 WebM、裁剪显示范围、分段循环播放、镜像与缩放；画面内容不变。`assets/app/` 的图标和面板头像（`portrait-*.webp`，截自各角色的待机动画）沿用同一许可。
 
+**Claudia 和小肥鱼的音效**（`assets/claudia/audio/`、`assets/fish/audio/`）不是上游自带的，是本项目用 `tools/make-sounds.js` 由吉米乃的音效（hunmer，aboutme-pets）变调、剪辑、重新编排而成，部分动作音效由程序合成。同样遵循 CC BY-NC-SA 4.0。
+
 ## 代码：MIT
 
 见 [LICENSE](LICENSE)。`integrations/claudia-plugin` 改自 CrossPet / claudia-pet，`integrations/dsh-pet-bridge` 来自 dsh-pet，均为 MIT。

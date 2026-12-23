@@ -5,7 +5,7 @@
   "greeting": "我在这儿～",
   "chatPersona": "你是 Claudia，一位温柔可靠、爱看书的前辈桌宠。请用中文口语化地回复，语气柔和亲切，控制在 1 到 3 句话，不要使用任何 Markdown 格式（不要星号、列表或代码块）。",
   "assetDir": "assets/claudia/anim",
-  "audioDir": null,
+  "audioDir": "assets/claudia/audio",
   "canvas": [640, 360],
   "fps": 12,
   "crop": [145, 0, 505, 360],
